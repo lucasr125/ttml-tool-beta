@@ -58,7 +58,7 @@
 	},
 	"plugins": {
 		"updater": {
-			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdFODZBNzNFMjYxOUM4MEYKUldRUHlCa21QcWVHZnV2YWNDZDk0eGV6aVZpb0N0dkp1ZkdHNXQK",
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdFODZBNzNFMjYxOUM4MEYKUldRUHlCa21QcWVHZnV2YWNDZDk0eGV6aVZpb0N0dkp1ZkdHNXQ3ajE0NDA4dzJPcHZ0cElqM1QK",
 			"endpoints": [
 				"https://github.com/lucasr125/ttml-tool-beta/releases/latest/download/latest.json"
 			]
