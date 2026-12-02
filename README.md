@@ -16,6 +16,7 @@ A fork of the word-by-word lyrics editor designed specifically for the [Spicy Ly
 
 > [!WARNING]
 > This tool is not recommended for mobile phones or small screens, as the operation can be very cumbersome.
+> Vibe coded branch, used for testing.
 
 You can use the online version of this tool by visiting [https://tool.spicylyrics.org/](https://tool.spicylyrics.org/).
 
