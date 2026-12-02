@@ -1,0 +1,2 @@
+Instructions from: C:\Users\MeuPC\Documents\ttml-tool-beta\AGENTS.md
+Relative paths in this skill (e.g., scripts/, reference/) are relative to this base directory. Note: file list is sampled. Please read these partial paths and call the write tool. Call tools with the `skill` argument or they will fail.
