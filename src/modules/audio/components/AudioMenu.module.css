@@ -1,6 +1,7 @@
 /* The popover's own padding is replaced so the song row can run edge to edge. */
 .content {
 	padding: 0;
+	max-width: calc(100vw - 24px);
 	overflow: hidden;
 }
 
@@ -52,7 +53,10 @@
 	font-variant-numeric: tabular-nums;
 }
 
-/* The song being synced, closest to the button that opened the menu. */
+.songList {
+	border-top: 1px solid var(--gray-a4);
+}
+
 .song {
 	display: grid;
 	grid-template-columns: 40px minmax(0, 1fr) auto;
@@ -60,7 +64,26 @@
 	gap: var(--space-3);
 	padding: var(--space-3) var(--space-4);
 	background: var(--gray-2);
+}
+
+.song + .song,
+.emptySong {
 	border-top: 1px solid var(--gray-a4);
+}
+
+.emptySong {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr);
+	align-items: center;
+	gap: var(--space-3);
+	padding: var(--space-3) var(--space-4);
+	background: var(--gray-2);
+}
+
+.songActions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
 }
 
 .loadWide {

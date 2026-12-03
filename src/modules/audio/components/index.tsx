@@ -61,6 +61,7 @@ import {
 	useKeyBindingAtom,
 } from "$/utils/keybindings.ts";
 import { msToTimestamp } from "$/utils/timestamp.ts";
+import styles from "./index.module.css";
 
 const AudioPlaybackKeyBinding = memo(() => {
 	const store = useStore();
@@ -121,10 +122,6 @@ const AudioPlaybackKeyBinding = memo(() => {
 // Never wrap or shrink: the inherited overflow-wrap breaks off the last digit
 // when the fallback monospace font (Menlo on macOS) runs wider than min-width.
 const timeLabelStyle: CSSProperties = {
-	minWidth: "5.5em",
-	flexShrink: 0,
-	whiteSpace: "nowrap",
-	fontVariantNumeric: "tabular-nums",
 	color: "var(--audio-bar-text, inherit)",
 	fontFamily: "var(--timestamp-font-family)",
 };
@@ -132,7 +129,11 @@ const timeLabelStyle: CSSProperties = {
 const CurrentTimeLabel: FC = () => {
 	const currentTime = useAtomValue(currentTimeAtom);
 	return (
-		<Text size="2" style={{ ...timeLabelStyle, textAlign: "left" }}>
+		<Text
+			size="2"
+			className={styles.timestamp}
+			style={{ ...timeLabelStyle, textAlign: "left" }}
+		>
 			{msToTimestamp(currentTime)}
 		</Text>
 	);
@@ -226,13 +227,14 @@ export const AudioControls: FC = memo(() => {
 				<AudioPlaybackKeyBinding />
 				<AuditionKeyBinding />
 				<Flex direction="column">
-					<div style={{ display: spectrogramVisible ? "flex" : "none" }}>
+					<div
+						className={styles.spectrogram}
+						style={{ display: spectrogramVisible ? "flex" : "none" }}
+					>
 						{spectrogramVisible && <AudioSpectrogram />}
 					</div>
-					<Flex
-						align="center"
-						px="2"
-						gapX="2"
+					<div
+						className={styles.playbackBar}
 						data-guide-target="audio-playback-bar"
 					>
 						<AudioMenu />
@@ -250,8 +252,10 @@ export const AudioControls: FC = memo(() => {
 							</IconButton>
 						</Tooltip>
 						<CurrentTimeLabel />
-						<AudioSlider />
-						<Text size="2" style={timeLabelStyle}>
+						<div className={styles.slider}>
+							<AudioSlider />
+						</div>
+						<Text size="2" className={styles.timestamp} style={timeLabelStyle}>
 							{msToTimestamp(currentDuration)}
 						</Text>
 						<Tooltip
@@ -275,7 +279,7 @@ export const AudioControls: FC = memo(() => {
 								)}
 							</IconButton>
 						</Tooltip>
-					</Flex>
+					</div>
 				</Flex>
 			</Inset>
 		</Card>

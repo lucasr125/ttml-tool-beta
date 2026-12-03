@@ -1,7 +1,6 @@
 import { MusicNote2Filled } from "@fluentui/react-icons";
 import {
 	Button,
-	Flex,
 	IconButton,
 	Popover,
 	Slider,
@@ -17,7 +16,6 @@ import {
 	activeAudioSlotAtom,
 	audioCoverArtAtom,
 	audioSlotFilesAtom,
-	currentDurationAtom,
 	loadedAudioAtom,
 	playbackRateAtom,
 	preservesPitchAtom,
@@ -50,15 +48,6 @@ const LabeledSlider: FC<
 	}, [label, valueText]);
 	return <Slider ref={ref} {...props} />;
 };
-
-/** `m:ss`, or `h:mm:ss` past an hour. */
-function formatDuration(ms: number): string {
-	const total = Math.round(ms / 1000);
-	const h = Math.floor(total / 3600);
-	const m = Math.floor(total / 60) % 60;
-	const s = String(total % 60).padStart(2, "0");
-	return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
-}
 
 const formatRate = (rate: number) => `${Number(rate.toFixed(2))}×`;
 
@@ -132,15 +121,18 @@ const SpeedControl: FC = () => {
 const SongSlot: FC = () => {
 	const { t } = useTranslation();
 	const { loadAudio, loadAudioIntoSlot, selectAudioSlot } = useLoadAudio();
-	const [slotFiles] = useAtom(audioSlotFilesAtom);
+	const slotFiles = useAtomValue(audioSlotFilesAtom);
 	const activeSlot = useAtomValue(activeAudioSlotAtom);
-	const audio = useAtomValue(loadedAudioAtom);
 	const cover = useAtomValue(audioCoverArtAtom);
-	const duration = useAtomValue(currentDurationAtom);
-	const loaded = audio.size > 0;
-	const name = audio instanceof File ? audio.name : null;
+	const loadedAudio = useAtomValue(loadedAudioAtom);
+	const hasSlotFiles = slotFiles.some(Boolean);
+	const displayedActiveSlot = hasSlotFiles ? activeSlot : 0;
+	const displayedFiles: (Blob | null)[] = hasSlotFiles
+		? [...slotFiles]
+		: [loadedAudio.size > 0 ? loadedAudio : null, null];
+	if (loadedAudio.size > 0) displayedFiles[displayedActiveSlot] = loadedAudio;
 
-	if (!loaded) {
+	if (!displayedFiles.some(Boolean)) {
 		return (
 			<div className={styles.song}>
 				<div className={styles.coverPlaceholder} aria-hidden>
@@ -156,65 +148,92 @@ const SongSlot: FC = () => {
 	}
 
 	return (
-		<div className={styles.song}>
-			{cover ? (
-				<img className={styles.cover} src={cover} alt="" />
-			) : (
-				<div className={styles.coverPlaceholder} aria-hidden>
-					<MusicNote2Filled />
+		<div className={styles.songList}>
+			{displayedFiles.map((file, slot) =>
+				file ? (
+					<div
+						className={styles.song}
+						key={`audio-slot-${slot + 1}`}
+						role="group"
+						aria-label={`${slot + 1}: ${file instanceof File ? file.name : t("audioPanel.loadedAudio", "Loaded audio")}`}
+					>
+						{displayedActiveSlot === slot && cover ? (
+							<img className={styles.cover} src={cover} alt="" />
+						) : (
+							<div className={styles.coverPlaceholder} aria-hidden>
+								<MusicNote2Filled />
+							</div>
+						)}
+						<div className={styles.songText}>
+							<Text
+								size="2"
+								weight="medium"
+								className={styles.songName}
+								title={file instanceof File ? file.name : undefined}
+							>
+								{file instanceof File
+									? file.name
+									: t("audioPanel.loadedAudio", "Loaded audio")}
+							</Text>
+						</div>
+						<div className={styles.songActions}>
+							<Button
+								size="1"
+								variant={displayedActiveSlot === slot ? "solid" : "soft"}
+								color={displayedActiveSlot === slot ? undefined : "gray"}
+								aria-pressed={displayedActiveSlot === slot}
+								aria-label={`${slot + 1}: ${file instanceof File ? file.name : t("audioPanel.loadedAudio", "Loaded audio")}`}
+								onClick={() => selectAudioSlot(slot)}
+								className={styles.value}
+							>
+								{slot + 1}
+							</Button>
+							<Popover.Close>
+								<Button
+									size="1"
+									variant="soft"
+									onClick={() => loadAudioIntoSlot(slot)}
+								>
+									{t("audioPanel.replaceAudio", "Replace")}
+								</Button>
+							</Popover.Close>
+						</div>
+					</div>
+				) : (
+					<div className={styles.emptySong} key={`audio-slot-${slot + 1}`}>
+						<div className={styles.coverPlaceholder} aria-hidden>
+							<MusicNote2Filled />
+						</div>
+						<Popover.Close>
+							<Button
+								size="2"
+								variant="soft"
+								className={styles.loadWide}
+								onClick={() => loadAudioIntoSlot(slot)}
+							>
+								{t("audioPanel.loadAudio2", "Load audio 2")}
+							</Button>
+						</Popover.Close>
+					</div>
+				),
+			)}
+			{displayedFiles.length < 2 && (
+				<div className={styles.emptySong}>
+					<div className={styles.coverPlaceholder} aria-hidden>
+						<MusicNote2Filled />
+					</div>
+					<Popover.Close>
+						<Button
+							size="2"
+							variant="soft"
+							className={styles.loadWide}
+							onClick={() => loadAudioIntoSlot(1)}
+						>
+							{t("audioPanel.loadAudio2", "Load audio 2")}
+						</Button>
+					</Popover.Close>
 				</div>
 			)}
-			<div className={styles.songText}>
-				<Text
-					size="2"
-					weight="medium"
-					className={styles.songName}
-					title={name ?? undefined}
-				>
-					{name ?? t("audioPanel.loadedAudio", "Loaded audio")}
-				</Text>
-				<Text size="1" color="gray" className={styles.value}>
-					{formatDuration(duration)}
-				</Text>
-			</div>
-			<Flex gap="2" align="center">
-				<Button
-					size="1"
-					variant={activeSlot === 0 ? "solid" : "soft"}
-					color={activeSlot === 0 ? undefined : "gray"}
-					aria-pressed={activeSlot === 0}
-					onClick={() => selectAudioSlot(0)}
-					className={styles.value}
-				>
-					1
-				</Button>
-				<Button
-					size="1"
-					variant={activeSlot === 1 ? "solid" : "soft"}
-					color={activeSlot === 1 ? undefined : "gray"}
-					aria-pressed={activeSlot === 1}
-					onClick={() => selectAudioSlot(1)}
-					disabled={!slotFiles[1]}
-					className={styles.value}
-				>
-					2
-				</Button>
-				<Popover.Close>
-					<Button size="1" variant="soft" onClick={loadAudio}>
-						{t("audioPanel.replaceAudio", "Replace")}
-					</Button>
-				</Popover.Close>
-				<Popover.Close>
-					<Button
-						size="1"
-						variant="soft"
-						color="gray"
-						onClick={() => loadAudioIntoSlot(1)}
-					>
-						{t("audioPanel.loadAudio2", "Load audio 2")}
-					</Button>
-				</Popover.Close>
-			</Flex>
 		</div>
 	);
 };
@@ -239,7 +258,7 @@ export const AudioMenu: FC = () => {
 			<Popover.Content
 				side="top"
 				align="start"
-				width="300px"
+				width="360px"
 				className={styles.content}
 			>
 				<div className={styles.controls}>

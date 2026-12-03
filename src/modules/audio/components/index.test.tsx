@@ -6,12 +6,19 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("$/hooks/useLoadAudio", () => ({
-	useLoadAudio: () => ({ loadAudio: loadAudio }),
+	useLoadAudio: () => ({
+		loadAudio,
+		loadAudioIntoSlot,
+		selectAudioSlot,
+	}),
 }));
-const { loadAudio, renderSpectrogram } = vi.hoisted(() => ({
-	loadAudio: vi.fn(),
-	renderSpectrogram: vi.fn(() => null),
-}));
+const { loadAudio, loadAudioIntoSlot, selectAudioSlot, renderSpectrogram } =
+	vi.hoisted(() => ({
+		loadAudio: vi.fn(),
+		loadAudioIntoSlot: vi.fn(),
+		selectAudioSlot: vi.fn(),
+		renderSpectrogram: vi.fn(() => null),
+	}));
 vi.mock("$/modules/audio/audio-engine", () => ({
 	audioEngine: {
 		musicLoaded: false,
@@ -37,7 +44,12 @@ vi.mock("react-i18next", () => ({
 	useTranslation: () => ({ t: (_key: string, fallback: string) => fallback }),
 }));
 
-import { playbackRateAtom } from "$/modules/audio/states";
+import {
+	activeAudioSlotAtom,
+	audioSlotFilesAtom,
+	loadedAudioAtom,
+	playbackRateAtom,
+} from "$/modules/audio/states";
 import { isEditing } from "$/utils/keybindings.ts";
 import { AudioControls } from ".";
 
@@ -139,6 +151,46 @@ describe("audio and playback popover", () => {
 		await act(async () => load.click());
 		expect(loadAudio).toHaveBeenCalledOnce();
 		expect(document.querySelector('[role="dialog"]')).toBeNull();
+	});
+
+	it("shows tracks separately and targets actions to their own slot", async () => {
+		store.set(audioSlotFilesAtom, [
+			new File([], "Mix.mp3"),
+			new File([], "Instrumental.mp3"),
+		]);
+		store.set(activeAudioSlotAtom, 1);
+		await openPopover();
+
+		const firstTrack = document.querySelector<HTMLElement>(
+			'[role="group"][aria-label="1: Mix.mp3"]',
+		);
+		const secondTrack = document.querySelector<HTMLElement>(
+			'[role="group"][aria-label="2: Instrumental.mp3"]',
+		);
+		if (!firstTrack || !secondTrack) throw new Error("Audio tracks missing");
+
+		const firstTrackSelect = firstTrack.querySelector("button");
+		const secondTrackReplace = [...secondTrack.querySelectorAll("button")].find(
+			(button) => button.textContent === "Replace",
+		);
+		if (!firstTrackSelect || !secondTrackReplace)
+			throw new Error("Track actions missing");
+
+		await act(async () => firstTrackSelect.click());
+		expect(selectAudioSlot).toHaveBeenCalledWith(0);
+		await act(async () => secondTrackReplace.click());
+		expect(loadAudioIntoSlot).toHaveBeenCalledWith(1);
+	});
+
+	it("shows audio opened outside the audio picker", async () => {
+		store.set(loadedAudioAtom, new File(["audio"], "Project audio.mp3"));
+		await openPopover();
+
+		expect(
+			document.querySelector(
+				'[role="group"][aria-label="1: Project audio.mp3"]',
+			),
+		).not.toBeNull();
 	});
 
 	it("keeps app shortcuts away from a focused slider", async () => {
