@@ -50,6 +50,7 @@ vi.mock("$/modules/settings/states/preview", async () => {
 });
 
 import { Provider } from "jotai";
+import { PreviewContext } from "$/components/PreviewModeSwitcher/preview-context";
 import { currentTimeAtom } from "$/modules/audio/states";
 import { playbackClock } from "$/modules/playback-clock";
 import {
@@ -60,6 +61,22 @@ import { lyricLinesAtom } from "$/states/main";
 import { globalStore } from "$/states/store";
 import { newLyricLine, newLyricWord } from "$/types/ttml";
 import { SpicyLyrics } from ".";
+
+function comparisonAwarePreview() {
+	return (
+		<PreviewContext.Provider
+			value={{
+				lyric: globalStore.get(lyricLinesAtom),
+				timeMs: globalStore.get(currentTimeAtom),
+				isPlaying: false,
+				isComparison: false,
+				seek: vi.fn(),
+			}}
+		>
+			<SpicyLyrics />
+		</PreviewContext.Provider>
+	);
+}
 
 const originalScrollTo = Object.getOwnPropertyDescriptor(
 	HTMLElement.prototype,
@@ -165,9 +182,7 @@ describe("Spicy shared-clock rendering", () => {
 		try {
 			await act(async () =>
 				root.render(
-					<Provider store={globalStore}>
-						<SpicyLyrics />
-					</Provider>,
+					<Provider store={globalStore}>{comparisonAwarePreview()}</Provider>,
 				),
 			);
 			const line = container.querySelector("[data-state]");
@@ -261,9 +276,7 @@ describe("Spicy shared-clock rendering", () => {
 		try {
 			await act(async () =>
 				root.render(
-					<Provider store={globalStore}>
-						<SpicyLyrics />
-					</Provider>,
+					<Provider store={globalStore}>{comparisonAwarePreview()}</Provider>,
 				),
 			);
 			const line = container.querySelector("[data-state]");
@@ -314,9 +327,7 @@ describe("Spicy shared-clock rendering", () => {
 		try {
 			await act(async () =>
 				root.render(
-					<Provider store={globalStore}>
-						<SpicyLyrics />
-					</Provider>,
+					<Provider store={globalStore}>{comparisonAwarePreview()}</Provider>,
 				),
 			);
 			const mounted = container.querySelectorAll("[data-index]").length;
@@ -391,9 +402,7 @@ describe("Spicy shared-clock rendering", () => {
 		try {
 			await act(async () =>
 				root.render(
-					<Provider store={globalStore}>
-						<SpicyLyrics />
-					</Provider>,
+					<Provider store={globalStore}>{comparisonAwarePreview()}</Provider>,
 				),
 			);
 			await act(async () => {

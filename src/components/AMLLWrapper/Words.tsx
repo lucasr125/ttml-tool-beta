@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { useAtomValue } from "jotai";
 import { type CSSProperties, memo, useEffect, useRef } from "react";
+import { usePreviewContext } from "$/components/PreviewModeSwitcher/preview-context";
 import { lyricWordFadeWidthAtom } from "$/modules/settings/states/preview";
 import type { LyricWord } from "$/types/ttml";
 import styles from "./index.module.css";
@@ -20,7 +21,9 @@ export const ActiveWord = memo(
 		word: LyricWord;
 		onWordClick: (t: number) => void;
 	}) => {
-		const currentTime = useAtomValue(displayTimeAtom);
+		const preview = usePreviewContext();
+		const displayTime = useAtomValue(displayTimeAtom);
+		const currentTime = preview.isComparison ? preview.timeMs : displayTime;
 		const spanRef = useRef<HTMLSpanElement>(null);
 
 		const isWordActive =
@@ -30,7 +33,7 @@ export const ActiveWord = memo(
 
 		// Register the element for high-frequency direct DOM updates
 		useEffect(() => {
-			if (isWordActive && spanRef.current) {
+			if (!preview.isComparison && isWordActive && spanRef.current) {
 				wordRegistry.set(word.id || `${word.startTime}`, {
 					el: spanRef.current,
 					word,
@@ -39,7 +42,7 @@ export const ActiveWord = memo(
 					wordRegistry.delete(word.id || `${word.startTime}`);
 				};
 			}
-		}, [isWordActive, word]);
+		}, [isWordActive, word, preview.isComparison]);
 
 		// Initial progress for the first render or when state changes
 		const progress = isWordActive

@@ -32,6 +32,7 @@ interface AnimationContext {
 	showFpsRef: RefObject<boolean>;
 	/** Preview offset in ms, read every frame so it applies while playing. */
 	previewOffsetMs?: RefObject<number>;
+	isPlaying?: boolean;
 }
 
 const settled = (set: SpringSet | undefined) =>
@@ -59,6 +60,7 @@ export function createSpicyAnimator({
 	fpsRef,
 	showFpsRef,
 	previewOffsetMs,
+	isPlaying,
 }: AnimationContext) {
 	// Animation bookkeeping lives here, outside React, and is rebuilt with the
 	// lines. Only active rows and rows whose springs are still settling after a
@@ -191,7 +193,7 @@ export function createSpicyAnimator({
 	};
 
 	const animate = (seconds: number, now: number, seeked = false) => {
-		const snap = seeked || !audioEngine.musicPlaying;
+		const snap = seeked || !(isPlaying ?? audioEngine.musicPlaying);
 		if (showFpsRef.current) {
 			fpsRef.current.frames++;
 			if (now - fpsRef.current.lastTime >= 1000) {

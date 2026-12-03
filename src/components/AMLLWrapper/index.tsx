@@ -1,15 +1,16 @@
 import classNames from "classnames";
 import { useAtomValue, useSetAtom } from "jotai";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { timedPreviewLyricsAtom } from "$/components/PreviewModeSwitcher/states";
+import { usePreviewContext } from "$/components/PreviewModeSwitcher/preview-context";
 import { audioEngine } from "$/modules/audio/audio-engine";
 import {
 	activeLineIdsAtom,
 	audioPlayingAtom,
-	currentTimeAtom,
 } from "$/modules/audio/states/index.ts";
+import { hasNoTiming } from "$/modules/lyric-editor/utils/timing-status";
 import { playbackClock } from "$/modules/playback-clock";
 import { usePreviewScroll } from "$/modules/playback-clock/use-preview-scroll";
+import { identifyProject } from "$/modules/project/logic/project-info";
 import { customBackgroundImageAtom } from "$/modules/settings/modals/customBackground";
 import {
 	instantHighlightFadeAtom,
@@ -30,41 +31,55 @@ import { displayTimeAtom, wordRegistry } from "./word-registry";
 export const AMLLWrapper = memo(
 	({ variant }: { variant?: "standard" | "toxi" }) => {
 		const isToxi = variant === "toxi";
+		const preview = usePreviewContext();
 		const vsync = useAtomValue(vsyncAtom);
 		const showFps = useAtomValue(showFpsCounterAtom);
 		const setDisplayTime = useSetAtom(displayTimeAtom);
 		const lastUpdateRef = useRef(0);
 		const [fps, setFps] = useState(0);
 		const fpsRef = useRef({ frames: 0, lastTime: performance.now() });
-
+		const wordIds = useMemo(
+			() =>
+				new Set(
+					preview.lyric.lyricLines.flatMap((line) =>
+						line.words.map((word) => word.id || `${word.startTime}`),
+					),
+				),
+			[preview.lyric.lyricLines],
+		);
+		const manualTimeMs = preview.isComparison ? preview.timeMs : undefined;
 		useEffect(() => {
 			const update = (seconds: number, now: number, seeked = false) => {
 				const displayMs = seconds * 1000;
-				wordRegistry.forEach(({ el, word }) => {
-					const progress =
-						word.endTime <= word.startTime
-							? 1
-							: Math.min(
-									Math.max(
-										(displayMs - word.startTime) /
-											(word.endTime - word.startTime),
-										0,
-									),
-									1,
-								);
-					el.style.setProperty(
-						"--progress",
-						`${Math.round(progress * 1000) / 10}%`,
-					);
-				});
+				if (manualTimeMs === undefined) {
+					wordRegistry.forEach(({ el, word }, id) => {
+						if (!wordIds.has(id)) return;
+						const progress =
+							word.endTime <= word.startTime
+								? 1
+								: Math.min(
+										Math.max(
+											(displayMs - word.startTime) /
+												(word.endTime - word.startTime),
+											0,
+										),
+										1,
+									);
+						el.style.setProperty(
+							"--progress",
+							`${Math.round(progress * 1000) / 10}%`,
+						);
+					});
+				}
 				// Preserve the existing 30/60Hz React budget. DOM progress and the
 				// shared editor atom always use the engine's exact frame sample.
 				if (
 					seeked ||
+					manualTimeMs !== undefined ||
 					!audioEngine.musicPlaying ||
 					now - lastUpdateRef.current >= (vsync ? 16.6 : 33.3)
 				) {
-					setDisplayTime(displayMs);
+					if (manualTimeMs === undefined) setDisplayTime(displayMs);
 					lastUpdateRef.current = now;
 				}
 				fpsRef.current.frames++;
@@ -77,15 +92,39 @@ export const AMLLWrapper = memo(
 					fpsRef.current = { frames: 0, lastTime: now };
 				}
 			};
+			if (manualTimeMs !== undefined) {
+				update(manualTimeMs / 1000, performance.now());
+				return;
+			}
 			update(playbackClock.getSnapshot(), performance.now(), true);
 			return playbackClock.subscribe(update);
-		}, [vsync, setDisplayTime]);
+		}, [vsync, setDisplayTime, manualTimeMs, wordIds]);
 
-		const lyrics = useAtomValue(timedPreviewLyricsAtom);
-		const activeLineIds = useAtomValue(activeLineIdsAtom);
+		const lyrics = useMemo(
+			() => ({
+				...preview.lyric,
+				lyricLines: preview.lyric.lyricLines.filter(
+					(line) => !hasNoTiming(line),
+				),
+			}),
+			[preview.lyric],
+		);
+		const editorActiveLineIds = useAtomValue(activeLineIdsAtom);
+		const activeLineIds = preview.isComparison
+			? lyrics.lyricLines
+					.filter(
+						(line) =>
+							line.endTime > line.startTime &&
+							preview.timeMs >= line.startTime &&
+							preview.timeMs <= line.endTime,
+					)
+					.map((line) => line.id)
+			: editorActiveLineIds;
 		const darkMode = useAtomValue(isDarkThemeAtom);
-		const projectIdentity = useAtomValue(projectIdentityAtom);
-		const setCurrentTime = useSetAtom(currentTimeAtom);
+		const editorProjectIdentity = useAtomValue(projectIdentityAtom);
+		const projectIdentity = preview.isComparison
+			? identifyProject({ metadata: preview.lyric.metadata })
+			: editorProjectIdentity;
 		const setSelectedLines = useSetAtom(selectedLinesAtom);
 
 		const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -123,20 +162,24 @@ export const AMLLWrapper = memo(
 			},
 			[lineGroups],
 		);
-		usePreviewScroll(scrollContainerRef, getScrollTarget, { anchor: 0.4 });
+		usePreviewScroll(scrollContainerRef, getScrollTarget, {
+			anchor: 0.4,
+			timeMs: preview.isComparison ? preview.timeMs : undefined,
+		});
 
 		const handleLineClick = (line: LyricLine) => {
-			setCurrentTime(line.startTime);
-			setSelectedLines(new Set([line.id]));
-			audioEngine.seekMusic(line.startTime / 1000);
+			preview.seek(line.startTime);
+			if (!preview.isComparison) setSelectedLines(new Set([line.id]));
 		};
 
 		const handleWordClick = (time: number) => {
-			setCurrentTime(time);
-			audioEngine.seekMusic(time / 1000);
+			preview.seek(time);
 		};
 
-		const isPlaying = useAtomValue(audioPlayingAtom);
+		const editorIsPlaying = useAtomValue(audioPlayingAtom);
+		const isPlaying = preview.isComparison
+			? preview.isPlaying
+			: editorIsPlaying;
 		const instantFade = useAtomValue(instantHighlightFadeAtom);
 		const albumImg = useAtomValue(customBackgroundImageAtom);
 
