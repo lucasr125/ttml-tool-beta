@@ -1,13 +1,12 @@
 import { Box, Card, Checkbox, Flex, Text, Tooltip } from "@radix-ui/themes";
 import classNames from "classnames";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
 import { memo, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ViewportList, type ViewportListRef } from "react-viewport-list";
 import { OptionPicker } from "$/components/OptionPicker";
-import { timedPreviewLyricsAtom } from "$/components/PreviewModeSwitcher/states";
-import { audioEngine } from "$/modules/audio/audio-engine";
-import { currentTimeAtom } from "$/modules/audio/states";
+import { usePreviewContext } from "$/components/PreviewModeSwitcher/preview-context";
+import { hasNoTiming } from "$/modules/lyric-editor/utils/timing-status";
 import { usePreviewScroll } from "$/modules/playback-clock/use-preview-scroll";
 import {
 	type TimingOverviewOrderMode,
@@ -322,9 +321,15 @@ const LineRow = memo(
 
 export const TimingOverview = memo(() => {
 	const { t } = useTranslation();
-	const lyrics = useAtomValue(timedPreviewLyricsAtom);
-	const currentTime = useAtomValue(currentTimeAtom);
-	const setCurrentTime = useSetAtom(currentTimeAtom);
+	const preview = usePreviewContext();
+	const lyrics = useMemo(
+		() => ({
+			...preview.lyric,
+			lyricLines: preview.lyric.lyricLines.filter((line) => !hasNoTiming(line)),
+		}),
+		[preview.lyric],
+	);
+	const currentTime = preview.timeMs;
 	const setSelectedLines = useSetAtom(selectedLinesAtom);
 	const [autoScroll, setAutoScroll] = useAtom(timingOverviewAutoScrollAtom);
 	const [orderMode, setOrderMode] = useAtom(timingOverviewOrderModeAtom);
@@ -343,11 +348,10 @@ export const TimingOverview = memo(() => {
 
 	const handleRowClick = useMemo(
 		() => (line: LyricLine) => {
-			setCurrentTime(line.startTime);
-			setSelectedLines(new Set([line.id]));
-			audioEngine.seekMusic(line.startTime / 1000);
+			preview.seek(line.startTime);
+			if (!preview.isComparison) setSelectedLines(new Set([line.id]));
 		},
-		[setCurrentTime, setSelectedLines],
+		[preview.seek, preview.isComparison, setSelectedLines],
 	);
 
 	const handleWordClick = useCallback(
@@ -356,11 +360,10 @@ export const TimingOverview = memo(() => {
 				typeof word.startTime === "number" && word.startTime >= 0
 					? word.startTime
 					: line.startTime;
-			setCurrentTime(targetTime);
-			setSelectedLines(new Set([line.id]));
-			audioEngine.seekMusic(targetTime / 1000);
+			preview.seek(targetTime);
+			if (!preview.isComparison) setSelectedLines(new Set([line.id]));
 		},
-		[setCurrentTime, setSelectedLines],
+		[preview.seek, preview.isComparison, setSelectedLines],
 	);
 
 	const getScrollTarget = useCallback(
@@ -385,6 +388,7 @@ export const TimingOverview = memo(() => {
 	usePreviewScroll(scrollRef, getScrollTarget, {
 		enabled: autoScroll,
 		pauseMs: 3500,
+		timeMs: preview.isComparison ? preview.timeMs : undefined,
 	});
 
 	return (

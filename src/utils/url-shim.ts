@@ -1,4 +1,6 @@
-export const format = (urlObj: any) => {
+import type { UrlObject } from "node:url";
+
+export const format = (urlObj: string | URL | UrlObject) => {
 	if (typeof urlObj === "string") return urlObj;
 	const { protocol, host, pathname, search, hash } = urlObj;
 	let url = "";

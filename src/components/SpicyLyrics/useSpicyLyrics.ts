@@ -2,12 +2,13 @@
  * Adapted from the Spicy Lyrics renderer (AGPL-3.0-or-later).
  * Original project: https://github.com/Spikerko/Spicy-Lyrics
  */
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { audioEngine } from "$/modules/audio/audio-engine";
-import { audioCoverArtAtom, currentTimeAtom } from "$/modules/audio/states";
+import { usePreviewContext } from "$/components/PreviewModeSwitcher/preview-context";
+import { audioCoverArtAtom } from "$/modules/audio/states";
 import { playbackClock } from "$/modules/playback-clock";
 import { usePreviewScroll } from "$/modules/playback-clock/use-preview-scroll";
+import { detectWordTimingProblems } from "$/modules/preview-problems/detect-word-timing-problems";
 import { previewTimingProblemsAtom } from "$/modules/preview-problems/states";
 import { customBackgroundImageAtom } from "$/modules/settings/modals/customBackground";
 import {
@@ -25,7 +26,6 @@ import {
 	spicyPreviewOffsetAtom,
 	spicySimpleLyricsModeAtom,
 } from "$/modules/settings/states/preview";
-import { lyricLinesAtom } from "$/states/main";
 import { findSpicyScrollIndex } from "./active-line";
 import { createSpicyAnimator, type SpringSet } from "./createSpicyAnimator";
 import { joinSplitWordsInLines, remapToJoinedWords } from "./join-split-words";
@@ -35,8 +35,11 @@ import { useCoverPalette, useKawarpBackground } from "./useBackground";
 import { useSpicyVirtualList } from "./useSpicyVirtualList";
 
 export function useSpicyLyrics() {
+	const preview = usePreviewContext();
+	const previewTimeRef = useRef(preview.timeMs);
+	previewTimeRef.current = preview.timeMs;
 	// Every line, untimed ones included: they stay in place, hollow.
-	const lyrics = useAtomValue(lyricLinesAtom);
+	const lyrics = preview.lyric;
 	const simple = useAtomValue(spicySimpleLyricsModeAtom);
 	const joinWords = useAtomValue(spicyJoinSplitWordsAtom);
 	// Off, the lines pass through untouched, so the preview is unchanged.
@@ -65,9 +68,17 @@ export function useSpicyLyrics() {
 	const allowConsecutiveBackgrounds = useAtomValue(
 		allowConsecutiveBackgroundLinesAtom,
 	);
-	const setCurrentTime = useSetAtom(currentTimeAtom);
 	// Empty unless "Show timing problems" is on; then flagged words are marked.
-	const timingProblems = useAtomValue(previewTimingProblemsAtom);
+	const editorTimingProblems = useAtomValue(previewTimingProblemsAtom);
+	const timingProblems = useMemo(
+		() =>
+			preview.isComparison
+				? detectWordTimingProblems(
+						lyrics.lyricLines.filter((line) => line.endTime > line.startTime),
+					)
+				: editorTimingProblems,
+		[preview.isComparison, lyrics, editorTimingProblems],
+	);
 	// A joined word shows its parts' problems, so one on "ti" in "Beautiful" stays visible.
 	const problems = useMemo(() => {
 		if (timingProblems.length === 0) return undefined;
@@ -134,12 +145,24 @@ export function useSpicyLyrics() {
 	// Redraw at once when the offset changes, so it also shows while paused.
 	useEffect(() => {
 		previewOffsetRef.current = previewOffset;
-		animator.current?.(playbackClock.getSnapshot(), performance.now(), true);
-	}, [previewOffset]);
+		animator.current?.(
+			preview.isComparison
+				? previewTimeRef.current / 1000
+				: playbackClock.getSnapshot(),
+			performance.now(),
+			true,
+		);
+	}, [previewOffset, preview.isComparison]);
 	const { rows, totalSize, measureRow, getTop } = useSpicyVirtualList(
 		lines,
 		viewportRef,
-		() => animator.current?.(playbackClock.getSnapshot(), performance.now()),
+		() =>
+			animator.current?.(
+				preview.isComparison
+					? preview.timeMs / 1000
+					: playbackClock.getSnapshot(),
+				performance.now(),
+			),
 	);
 
 	// Leaving a "•••" interlude, Spicy waits for it to collapse before
@@ -170,7 +193,10 @@ export function useSpicyLyrics() {
 		},
 		[lines, getTop],
 	);
-	usePreviewScroll(viewportRef, getScrollTarget, { offset: 30 });
+	usePreviewScroll(viewportRef, getScrollTarget, {
+		offset: 30,
+		timeMs: preview.isComparison ? preview.timeMs : undefined,
+	});
 
 	useEffect(() => {
 		lastTime.current = performance.now();
@@ -186,22 +212,33 @@ export function useSpicyLyrics() {
 			fpsRef,
 			showFpsRef,
 			previewOffsetMs: previewOffsetRef,
+			isPlaying: preview.isComparison ? preview.isPlaying : undefined,
 		});
 		animator.current = animate;
-		animate(playbackClock.getSnapshot(), performance.now(), true);
-		const unsubscribe = playbackClock.subscribe(animate);
+		if (preview.isComparison) {
+			animate(previewTimeRef.current / 1000, performance.now(), true);
+		} else {
+			animate(playbackClock.getSnapshot(), performance.now(), true);
+		}
+		const unsubscribe = preview.isComparison
+			? undefined
+			: playbackClock.subscribe(animate);
 		return () => {
-			unsubscribe();
+			unsubscribe?.();
 			animator.current = null;
 		};
-	}, [lines, simple]);
+	}, [lines, simple, preview.isComparison, preview.isPlaying]);
+
+	useEffect(() => {
+		if (!preview.isComparison) return;
+		animator.current?.(preview.timeMs / 1000, performance.now());
+	}, [preview.isComparison, preview.timeMs]);
 
 	const seek = useCallback(
 		(time: number) => {
-			setCurrentTime(time);
-			audioEngine.seekMusic(time / 1000);
+			preview.seek(time);
 		},
-		[setCurrentTime],
+		[preview.seek],
 	);
 	return {
 		simple,
