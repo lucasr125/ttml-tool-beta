@@ -116,6 +116,7 @@ const SongwritersPanel: FC<{ values: string[]; setValues: SetValues }> = ({
 				values={values}
 				onChange={(next) => setValues("songwriter", next)}
 				placeholder={t("metadataDialog.addName", "Add a name...")}
+				reorderable
 			/>
 			<Flex align="center" gap="3" mt="3" wrap="wrap">
 				<Button variant="soft" onClick={() => setFinderOpen(true)}>
@@ -388,6 +389,7 @@ export const MetadataEditor = () => {
 										values={metadataValues(metadata, "artists")}
 										onChange={(next) => setValues("artists", next)}
 										placeholder={t("metadataDialog.addName", "Add a name...")}
+										reorderable
 									/>
 								)}
 							</FieldRow>
