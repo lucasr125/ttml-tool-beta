@@ -36,6 +36,7 @@ import {
 	combineWordsDialogAtom,
 	copyAsTextDialogAtom,
 	importLyricsDialogAtom,
+	qualityCheckerDialogAtom,
 	reportDialogAtom,
 	settingsDialogAtom,
 	settingsTabAtom,
@@ -458,6 +459,15 @@ export const MENU_ACTIONS = {
 		{
 			keywords: "TTML checklist to-do list",
 			run: ({ menu }) => menu.onOpenTTMLChecklist(),
+		},
+	),
+	qualityChecker: defineAction(
+		"qualityChecker",
+		"Tools",
+		[key("topBar.menu.qualityChecker"), "Quality Checker"],
+		{
+			keywords: "QC TTML timing readability validation",
+			run: ({ store }) => store.set(qualityCheckerDialogAtom, true),
 		},
 	),
 	// The metadata editor's songwriter finder. The id predates the MusicBrainz
