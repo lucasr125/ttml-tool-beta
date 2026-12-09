@@ -1,5 +1,51 @@
 [
 	{
+		"version": "0.26.1-1",
+		"summary": "QOL",
+		"color": "iris",
+		"date": "2026-12-10",
+		"prerelease": false,
+		"entries": [
+			{
+				"type": "feature",
+				"title": "Check TTMLs",
+				"body": "**Tools > Quality Checker**, view the errors and warnings about your TTML.",
+				"highlight": true,
+				"impact": 4
+			},
+			{
+				"type": "fix",
+				"title": "Fixed songwriter search",
+				"body": "Genius search now looks for the longest A.K.A.",
+				"highlight": false,
+				"impact": 1
+			}
+		]
+	},
+	{
+		"version": "0.26.0",
+		"summary": "New functions",
+		"color": "iris",
+		"date": "2026-12-05",
+		"prerelease": false,
+		"entries": [
+			{
+				"type": "feature",
+				"title": "Compare your TTMLs",
+				"body": "Now when opening `Preview Tab`, you can find the option: `Compare TTMLs`",
+				"highlight": true,
+				"impact": 4
+			},
+			{
+				"type": "feature",
+				"title": "Load two audios",
+				"body": "You can upload two audio files at once and swap them out, without needing to open File Explorer over and over again.",
+				"highlight": false,
+				"impact": 3
+			}
+		]
+	},
+	{
 		"version": "0.25.0-3",
 		"summary": "Copy as text, Time combine",
 		"color": "iris",
