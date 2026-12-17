@@ -3,13 +3,36 @@ import type { GeniusArtistDetail } from "$/modules/genius/types";
 import { getBetterGeniusCoverArt } from "$/modules/genius/utils/image";
 import type { SongMatch, SourceWriter } from "./types";
 
-const STAGE_NAME_PREFIXES = ["King ", "The ", "Mr. ", "aka ", "alias ", "DJ "];
-
-/** Best guess at an artist's legal name from their Genius profile. */
-export function guessRealName(
+/**
+ * Picks the longest alternate name (AKA) from a Genius artist profile.
+ * Falls back to the credited name when no usable alias exists.
+ */
+export function pickLongestAka(
 	artistName: string,
 	detail: Pick<GeniusArtistDetail, "alternate_names" | "description">,
 ): string {
+	const lowerArtist = artistName.trim().toLowerCase();
+
+	const candidates = (detail.alternate_names ?? [])
+		.map((name) => name.trim())
+		.filter((name) => {
+			if (!name) return false;
+			const lowerName = name.toLowerCase();
+			if (lowerName === lowerArtist) return false;
+			if (lowerName.includes(lowerArtist) || lowerArtist.includes(lowerName)) {
+				return false;
+			}
+			return true;
+		});
+
+	const longestCandidate = [...candidates].sort(
+		(a, b) => b.length - a.length,
+	)[0];
+
+	if (longestCandidate) {
+		return longestCandidate;
+	}
+
 	const description = detail.description?.plain || "";
 	const bornMatch = description.match(
 		/born\s+([A-Z][a-zA-Z.]+(?:\s[A-Z][a-zA-Z.]+){1,4})/,
@@ -17,31 +40,8 @@ export function guessRealName(
 	const realNameMatch = description.match(
 		/real\s+name\s+(?:is\s+)?([A-Z][a-zA-Z.]+(?:\s[A-Z][a-zA-Z.]+){1,4})/i,
 	);
-	
-	const lowerArtist = artistName.toLowerCase();
-	const candidates = (detail.alternate_names ?? []).filter((name) => {
-		const wordCount = name.split(" ").length;
-		return (
-			!name.toLowerCase().includes(lowerArtist) &&
-			!lowerArtist.includes(name.toLowerCase()) &&
-			wordCount >= 2 &&
-			wordCount <= 4 &&
-			!STAGE_NAME_PREFIXES.some((prefix) => name.startsWith(prefix)) &&
-			name.split(" ").every((word) => /^[A-Z]/.test(word)) &&
-			!name.includes("http") &&
-			!name.includes("www.")
-		);
-	});
 
-	// ALTERAÇÃO AQUI: Ordenação decrescente (b.length - a.length) para pegar o mais longo
-	const longestCandidate = candidates.sort((a, b) => b.length - a.length)[0];
-
-	return (
-		bornMatch?.[1] ||
-		realNameMatch?.[1] ||
-		longestCandidate || // Retorna o nome válido mais longo dos A.k.a.
-		artistName
-	);
+	return bornMatch?.[1]?.trim() || realNameMatch?.[1]?.trim() || artistName;
 }
 
 export async function searchGenius(
@@ -65,25 +65,30 @@ export async function searchGenius(
 		}));
 }
 
-/** Writers credited on Genius, with a legal name guessed from each profile. */
+/** Writers credited on Genius, with the longest AKA picked from each profile. */
 export async function getGeniusWriters(
 	songId: string,
 	apiKey: string,
 ): Promise<{ writers: SourceWriter[]; album?: string }> {
 	const { song } = (await GeniusApi.getSongById(Number(songId), apiKey))
 		.response;
-	const writers: SourceWriter[] = [];
-	for (const artist of song.writer_artists) {
-		let legal: string | undefined;
-		try {
-			const detail = (await GeniusApi.getArtistById(artist.id, apiKey)).response
-				.artist;
-			const guess = guessRealName(artist.name, detail);
-			if (guess !== artist.name) legal = guess;
-		} catch {
-			// Keep the credited name when the profile can't be read.
-		}
-		writers.push({ credited: artist.name, legal });
-	}
+
+	const writers = await Promise.all(
+		song.writer_artists.map(async (artist): Promise<SourceWriter> => {
+			try {
+				const detail = (
+					await GeniusApi.getArtistById(artist.id, apiKey)
+				).response.artist;
+				const pick = pickLongestAka(artist.name, detail);
+				const legal = pick !== artist.name ? pick : undefined;
+
+				return { credited: artist.name, legal };
+			} catch {
+				// Keep the credited name when the profile can't be read.
+				return { credited: artist.name, legal: undefined };
+			}
+		}),
+	);
+
 	return { writers, album: song.album?.name };
 }

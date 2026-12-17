@@ -75,6 +75,7 @@ export class LocalLearningLearner {
 		const referenceEngine = this.store.get(
 			segmentationLearningReferenceEngineAtom,
 		);
+		const wasReady = this.getStatus(referenceEngine).ready;
 		const currentData = this.store.get(segmentationLocalLearningDataAtom);
 		const dataWithRule = recordLocalLearningSplit(
 			currentData,
@@ -90,7 +91,9 @@ export class LocalLearningLearner {
 
 		this.store.set(segmentationLocalLearningDataAtom, nextData);
 		const status = this.getStatus(referenceEngine);
-		if (status.ready) this.store.set(segmentationLearningModeAtom, false);
+		if (!wasReady && status.ready) {
+			this.store.set(segmentationLearningModeAtom, false);
+		}
 
 		await this.saveInOrder(nextData, referenceEngine);
 		return status;
