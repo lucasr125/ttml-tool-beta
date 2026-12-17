@@ -10,13 +10,14 @@ export function guessRealName(
 	artistName: string,
 	detail: Pick<GeniusArtistDetail, "alternate_names" | "description">,
 ): string {
-	const description = detail.description.plain || "";
+	const description = detail.description?.plain || "";
 	const bornMatch = description.match(
 		/born\s+([A-Z][a-zA-Z.]+(?:\s[A-Z][a-zA-Z.]+){1,4})/,
 	);
 	const realNameMatch = description.match(
 		/real\s+name\s+(?:is\s+)?([A-Z][a-zA-Z.]+(?:\s[A-Z][a-zA-Z.]+){1,4})/i,
 	);
+	
 	const lowerArtist = artistName.toLowerCase();
 	const candidates = (detail.alternate_names ?? []).filter((name) => {
 		const wordCount = name.split(" ").length;
@@ -31,10 +32,14 @@ export function guessRealName(
 			!name.includes("www.")
 		);
 	});
+
+	// ALTERAÇÃO AQUI: Ordenação decrescente (b.length - a.length) para pegar o mais longo
+	const longestCandidate = candidates.sort((a, b) => b.length - a.length)[0];
+
 	return (
 		bornMatch?.[1] ||
 		realNameMatch?.[1] ||
-		candidates.sort((a, b) => a.length - b.length)[0] ||
+		longestCandidate || // Retorna o nome válido mais longo dos A.k.a.
 		artistName
 	);
 }

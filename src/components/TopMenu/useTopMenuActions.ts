@@ -36,6 +36,7 @@ import {
 	learnedSplitsDialogAtom,
 	metadataEditorDialogAtom,
 	projectsDialogAtom,
+	qualityCheckerDialogAtom,
 	settingsDialogAtom,
 	timeShiftDialogAtom,
 	timeStretchDialogAtom,
@@ -96,6 +97,7 @@ export const useTopMenuActions = () => {
 	const setTimeShiftDialog = useSetAtom(timeShiftDialogAtom);
 	const setTimeStretchDialog = useSetAtom(timeStretchDialogAtom);
 	const setTTMLChecklistDialog = useSetAtom(ttmlChecklistDialogAtom);
+	const setQualityCheckerDialog = useSetAtom(qualityCheckerDialogAtom);
 	const { openFile } = useFileOpener();
 	const { pickFiles } = useLoadAudio();
 	const setProjectId = useSetAtom(projectIdAtom);
@@ -205,6 +207,9 @@ export const useTopMenuActions = () => {
 	const onOpenTTMLChecklist = useCallback(() => {
 		setTTMLChecklistDialog(true);
 	}, [setTTMLChecklistDialog]);
+	const onOpenQualityChecker = useCallback(() => {
+		setQualityCheckerDialog(true);
+	}, [setQualityCheckerDialog]);
 
 	const onOpenGitHub = useCallback(async () => {
 		if (import.meta.env.TAURI_ENV_PLATFORM) {
@@ -433,6 +438,7 @@ export const useTopMenuActions = () => {
 		onSyncLineTimestamps,
 		onOpenLatencyTest,
 		onOpenTTMLChecklist,
+		onOpenQualityChecker,
 		onOpenGitHub,
 		onOpenGuides,
 	};

@@ -1,4 +1,9 @@
-import { Dismiss12Regular } from "@fluentui/react-icons";
+
+import {
+	ChevronLeft16Regular,
+	ChevronRight16Regular,
+	Dismiss12Regular,
+} from "@fluentui/react-icons";
 import { Button, Text } from "@radix-ui/themes";
 import classNames from "classnames";
 import { type FC, type KeyboardEvent, useRef, useState } from "react";
@@ -32,25 +37,19 @@ function withNames(values: string[], names: string[]) {
 export interface NameListInputProps {
 	values: string[];
 	onChange: (values: string[]) => void;
-	/** Put on the text box so a FieldRow label points at it. */
 	id?: string;
 	"aria-describedby"?: string;
 	placeholder?: string;
+	reorderable?: boolean;
 }
 
-/**
- * A list of names as removable tags plus a text box. Enter adds the typed
- * name, Backspace in an empty box takes the last tag back for editing, and a
- * double-click edits a tag in place. Names that look like several in one
- * ("A, B & C") get a button to split them, since some real names contain a
- * comma or an ampersand.
- */
 export const NameListInput: FC<NameListInputProps> = ({
 	values,
 	onChange,
 	id,
 	"aria-describedby": describedBy,
 	placeholder,
+	reorderable = false,
 }) => {
 	const { t } = useTranslation();
 	const [draft, setDraft] = useState("");
@@ -96,6 +95,21 @@ export const NameListInput: FC<NameListInputProps> = ({
 		inputRef.current?.focus();
 	};
 
+	const move = (index: number, direction: -1 | 1) => {
+		const targetIndex = index + direction;
+
+		if (targetIndex < 0 || targetIndex >= names.length) return;
+
+		const next = [...names];
+		[next[index], next[targetIndex]] = [
+			next[targetIndex],
+			next[index],
+		];
+
+		onChange(next);
+		inputRef.current?.focus();
+	};
+
 	// The first entry (typed or saved) that looks like several names.
 	const splittable =
 		splitNames(draft).length > 1
@@ -118,7 +132,6 @@ export const NameListInput: FC<NameListInputProps> = ({
 
 	return (
 		<div className={styles.root}>
-			{/* Clicking the frame focuses the text box, which stays the keyboard target. */}
 			<div
 				className={classNames(styles.field, dropping && styles.dropping)}
 				onClick={(event) => {
@@ -145,7 +158,6 @@ export const NameListInput: FC<NameListInputProps> = ({
 				{names.map((name, index) =>
 					editing?.index === index ? (
 						<input
-							// biome-ignore lint/suspicious/noArrayIndexKey: names are unique, but an edit can make two equal for a moment
 							key={`edit-${index}`}
 							className={styles.chipEditor}
 							value={editing.text}
@@ -170,23 +182,49 @@ export const NameListInput: FC<NameListInputProps> = ({
 							}}
 						/>
 					) : (
-						// A loaded file can repeat a name, so the index is part of the key.
 						<span key={`${index}-${name}`} className={styles.chip}>
-							{/* Double-click is a shortcut; Backspace in the box edits by keyboard. */}
 							<span
 								className={styles.chipText}
 								onDoubleClick={() => setEditing({ index, text: name })}
 							>
 								{name}
 							</span>
+
+							{reorderable && (
+								<>
+									<button
+										type="button"
+										className={styles.move}
+										disabled={index === 0}
+										aria-label={t("nameList.moveLeft", "Move {name} left", {
+											name,
+										})}
+										onMouseDown={(event) => event.preventDefault()}
+										onClick={() => move(index, -1)}
+									>
+										<ChevronLeft16Regular />
+									</button>
+									<button
+										type="button"
+										className={styles.move}
+										disabled={index === names.length - 1}
+										aria-label={t("nameList.moveRight", "Move {name} right", {
+											name,
+										})}
+										onMouseDown={(event) => event.preventDefault()}
+										onClick={() => move(index, 1)}
+									>
+										<ChevronRight16Regular />
+									</button>
+								</>
+							)}
+
 							<button
 								type="button"
 								className={styles.remove}
 								aria-label={t("nameList.removeName", "Remove {name}", {
 									name,
 								})}
-								// Keep focus in the box, so a half-typed name isn't
-								// committed and then overwritten by this removal.
 								onMouseDown={(event) => event.preventDefault()}
 								onClick={() => remove(index)}
 							>
@@ -207,6 +245,7 @@ export const NameListInput: FC<NameListInputProps> = ({
 					onBlur={commitDraft}
 				/>
 			</div>
+
 			{splittable && (
 				<div className={styles.splitHint}>
 					<Text size="1" color="gray">

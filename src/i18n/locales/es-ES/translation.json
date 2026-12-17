@@ -1080,6 +1080,7 @@
       "learnedSplits": "Divisiones aprendidas...",
       "syncLineTimestamps": "Ajustar las líneas a sus palabras",
       "ttmlChecklist": "Canciones por sincronizar",
+      "qualityChecker": "Quality Checker",
       "tool": "Herramientas",
       "importLyric": {
         "import": "Importar letras..."
@@ -1859,6 +1860,20 @@
     "reopen": "Reabrir",
     "edit": "Editar elemento de la lista",
     "delete": "Eliminar elemento de la lista"
+  },
+  "qualityChecker": {
+    "title": "Quality Checker", "description": "Review the open TTML document without changing it.", "analyzing": "Analyzing...",
+    "analyze": "Analyze document", "settings": "Settings", "previewFixes": "Preview quick fixes",
+    "maxCharacters": "Max characters per line", "maxLines": "Max lines per caption", "maxCps": "Max characters per second",
+    "maxWpm": "Max words per minute", "minDuration": "Minimum duration (ms)", "maxDuration": "Maximum duration (ms)",
+    "checkOverlaps": "Check overlaps", "checkReadability": "Check readability", "checkContent": "Check content", "checkStructural": "Check TTML structure",
+    "reset": "Restore defaults", "fixPreviewTitle": "Quick fix preview", "fixPreviewDescription": "{count} safe fixes will be applied together.",
+    "cancel": "Cancel", "applyFixes": "Apply fixes", "lines": "Lines", "errors": "Errors", "warnings": "Warnings",
+    "suggestions": "Suggestions", "approved": "Approved", "filterAll": "All", "filterErrors": "Errors", "filterWarnings": "Warnings",
+    "filterSuggestions": "Suggestions", "categorySync": "Sync", "categoryReadability": "Readability", "categoryContent": "Content",
+    "categoryStructural": "Structural", "sort": "Sort results", "sortSeverity": "Severity", "sortLine": "Line number", "sortTime": "Time",
+    "noIssues": "No problems found. The document passed this check.", "captionNumber": "Caption {number}", "documentIssue": "Document",
+    "fix": "Fix", "goToCaption": "Go to caption"
   },
   "autoSegmentDialog": {
     "title": "Segmentación automática",

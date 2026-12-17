@@ -1,3 +1,4 @@
+
 .root {
 	display: flex;
 	flex-direction: column;
@@ -5,7 +6,6 @@
 	min-width: 0;
 }
 
-/* Drawn like a Radix surface TextField so it sits with the other fields. */
 .field {
 	display: flex;
 	flex-wrap: wrap;
@@ -50,7 +50,8 @@
 	white-space: nowrap;
 }
 
-.remove {
+.remove,
+.move {
 	display: inline-grid;
 	place-items: center;
 	flex: none;
@@ -69,7 +70,18 @@
 	color: var(--gray-12);
 }
 
-.remove:focus-visible {
+.move:hover:not(:disabled) {
+	background-color: var(--accent-a3);
+	color: var(--accent-11);
+}
+
+.move:disabled {
+	opacity: 0.3;
+	cursor: not-allowed;
+}
+
+.remove:focus-visible,
+.move:focus-visible {
 	outline: 2px solid var(--focus-8);
 	outline-offset: 0;
 }
