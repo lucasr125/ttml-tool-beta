@@ -23,6 +23,7 @@ const ProjectsDialog = lazy(() =>
 	})),
 );
 
+import { QualityCheckerDialog } from "$/modules/quality-checker/QualityCheckerDialog.tsx";
 import { AutoSegmentDialog } from "$/modules/segmentation/components/AutoSegmentDialog.tsx";
 import { LearnedSplitsDialog } from "$/modules/segmentation/components/LearnedSplits.tsx";
 import { SuggestedSplitsDialog } from "$/modules/segmentation/components/SuggestedSplits.tsx";
@@ -48,6 +49,7 @@ export const Dialogs = () => {
 			<RomanizationPanel />
 			<LatencyTestDialog />
 			<TTMLChecklistDialog />
+			<QualityCheckerDialog />
 			<ConfirmationDialog />
 			<CreateProjectPromptDialog />
 			<HistoryRestoreDialog />

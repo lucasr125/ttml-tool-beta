@@ -41,6 +41,7 @@ const ToolMenuItems = () => {
 			<DropdownMenu.Separator />
 			{item(MENU_ACTIONS.latencyTest)}
 			{item(MENU_ACTIONS.ttmlChecklist)}
+			{item(MENU_ACTIONS.qualityChecker)}
 		</>
 	);
 };

@@ -3,12 +3,12 @@
 	"bundle": {
 		"linux": {
 			"deb": {
-				"conflicts": ["naenae-amll-ttml-tool-fork"],
-				"replaces": ["naenae-amll-ttml-tool-fork"],
+				"conflicts": ["lucas125-amll-ttml-tool-fork"],
+				"replaces": ["lucas125-amll-ttml-tool-fork"],
 				"recommends": ["xdg-desktop-portal", "zenity"]
 			},
 			"rpm": {
-				"obsoletes": ["naenae-amll-ttml-tool-fork"],
+				"obsoletes": ["lucas125-amll-ttml-tool-fork"],
 				"recommends": ["xdg-desktop-portal", "zenity"]
 			}
 		}

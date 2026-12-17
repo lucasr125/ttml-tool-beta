@@ -87,7 +87,7 @@ vi.mock("./state", () => ({
 	workspaceScanningAtom: {},
 }));
 vi.mock("./types", () => ({
-	PROJECT_MANIFEST_APP_ID: "naenae-ttml-tool",
+	PROJECT_MANIFEST_APP_ID: "lucas125-ttml-tool",
 	PROJECT_MANIFEST_FILENAME: "project.json",
 }));
 
