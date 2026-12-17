@@ -9,13 +9,22 @@ import { loadedJapaneseWordFinder } from "$/modules/romanization/engines/japanes
 import { useJapaneseDictionary } from "$/modules/romanization/useJapaneseDictionary";
 import {
 	segmentationEngineAtom,
+	segmentationLearningReferenceEngineAtom,
 	segmentationSplitEnglishAtom,
 } from "$/modules/segmentation/states";
 import type { SegmentationEngineId } from "$/modules/segmentation/types";
 import { detectSyllabificationEngine } from "$/modules/segmentation/utils/detect-syllabification-engine";
+import { LOCAL_LEARNING_MIN_WORDS } from "$/modules/segmentation/utils/local-learning";
+import { learner } from "$/modules/segmentation/utils/local-learning-learner";
 import { segmentLyricLines } from "$/modules/segmentation/utils/segmentation";
-import { SYLLABIFICATION_ENGINES } from "$/modules/segmentation/utils/syllabification-engines";
-import { autoSegmentDialogAtom } from "$/states/dialogs";
+import {
+	LOCAL_LEARNING_REFERENCE_ENGINES,
+	SYLLABIFICATION_ENGINES,
+} from "$/modules/segmentation/utils/syllabification-engines";
+import {
+	autoSegmentDialogAtom,
+	learnedSplitsDialogAtom,
+} from "$/states/dialogs";
 import { lyricLinesAtom } from "$/states/main";
 import { useSegmentationConfig } from "../utils/useSegmentationConfig";
 
@@ -26,6 +35,10 @@ export const AutoSegmentDialog = () => {
 	const [open, setOpen] = useAtom(autoSegmentDialogAtom);
 	const savedEngine = useAtomValue(segmentationEngineAtom);
 	const setEngine = useSetAtom(segmentationEngineAtom);
+	const [learningReferenceEngine, setLearningReferenceEngine] = useAtom(
+		segmentationLearningReferenceEngineAtom,
+	);
+	const setLearnedSplitsDialog = useSetAtom(learnedSplitsDialogAtom);
 	const setSplitEnglish = useSetAtom(segmentationSplitEnglishAtom);
 	const editLyricLines = useSetImmerAtom(lyricLinesAtom);
 	const lyrics = useLyricLinesWhileOpen(open);
@@ -39,7 +52,13 @@ export const AutoSegmentDialog = () => {
 	);
 
 	useEffect(() => {
-		if (open) setSelectedEngine(suggestedEngine ?? savedEngine);
+		if (open) {
+			setSelectedEngine(
+				savedEngine === "local-learning"
+					? savedEngine
+					: (suggestedEngine ?? savedEngine),
+			);
+		}
 	}, [open, savedEngine, suggestedEngine]);
 
 	const engine = useMemo(
@@ -60,6 +79,10 @@ export const AutoSegmentDialog = () => {
 		[lyrics.lyricLines],
 	);
 	const japanese = selectedEngine === "japanese";
+	const localLearning = selectedEngine === "local-learning";
+	const observedWords = learner.getStatus(
+		learningReferenceEngine,
+	).manualWordsObserved;
 	const [japaneseSplit, setJapaneseSplit] = useState<JapaneseSplit>("sound");
 	useEffect(() => {
 		if (open) setJapaneseSplit("sound");
@@ -110,14 +133,77 @@ export const AutoSegmentDialog = () => {
 						<Select.Content>
 							{SYLLABIFICATION_ENGINES.map(({ id, name }) => (
 								<Select.Item key={id} value={id}>
-									{name}
+									{id === "local-learning"
+										? t(
+												"autoSegmentDialog.localLearning.name",
+												"Local learning",
+											)
+										: name}
 								</Select.Item>
 							))}
 						</Select.Content>
 					</Select.Root>
 					<Text size="2" color="gray">
-						{engine.description}
+						{localLearning
+							? t(
+									"autoSegmentDialog.localLearning.description",
+									"Starts without cuts. It learns grouping from manual splits and only suggests cuts after 15 observations.",
+								)
+							: engine.description}
 					</Text>
+					{localLearning && (
+						<Flex direction="column" gap="2">
+							<Text size="2" weight="medium">
+								{t(
+									"autoSegmentDialog.localLearning.reference",
+									"Syllabification reference",
+								)}
+							</Text>
+							<Select.Root
+								value={learningReferenceEngine}
+								onValueChange={(value) =>
+									setLearningReferenceEngine(value as SegmentationEngineId)
+								}
+							>
+								<Select.Trigger />
+								<Select.Content>
+									{LOCAL_LEARNING_REFERENCE_ENGINES.map(({ id, name }) => (
+										<Select.Item key={id} value={id}>
+											{name}
+										</Select.Item>
+									))}
+								</Select.Content>
+							</Select.Root>
+							<Flex justify="between" align="center" gap="2" wrap="wrap">
+								<Text size="2" color="gray">
+									{t(
+										"autoSegmentDialog.localLearning.progress",
+										"{observed}/{required} words observed",
+										{
+											observed: Math.min(
+												observedWords,
+												LOCAL_LEARNING_MIN_WORDS,
+											),
+											required: LOCAL_LEARNING_MIN_WORDS,
+										},
+									)}
+								</Text>
+								<Button
+									size="1"
+									variant="soft"
+									onClick={() => {
+										setOpen(false);
+										setLearnedSplitsDialog(true);
+									}}
+								>
+									{t(
+										"autoSegmentDialog.localLearning.manage",
+										"View learned rules",
+									)}
+								</Button>
+							</Flex>
+						</Flex>
+					)}
 					{suggestedEngine && (
 						<Text size="2" color="gray">
 							{t("autoSegmentDialog.suggested", "Suggested from lyrics:")}{" "}

@@ -93,6 +93,10 @@ describe("detectSyllabificationEngine", () => {
 		expect(matchesSavedSyllabificationEngine(japaneseLyrics, "prosodic")).toBe(
 			false,
 		);
+		expect(
+			matchesSavedSyllabificationEngine(japaneseLyrics, "local-learning"),
+		).toBe(true);
 		expect(matchesSavedSyllabificationEngine([], "prosodic")).toBe(false);
+		expect(matchesSavedSyllabificationEngine([], "local-learning")).toBe(false);
 	});
 });

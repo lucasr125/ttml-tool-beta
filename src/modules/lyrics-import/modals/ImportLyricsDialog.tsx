@@ -132,9 +132,11 @@ export const ImportLyricsDialog = () => {
 	const detectText = useDeferredValue(text);
 	const splitEngine = useMemo(
 		() =>
-			detectSyllabificationEngine(
-				importTextToLines(detectText, format, false),
-			) ?? savedEngine,
+			savedEngine === "local-learning"
+				? savedEngine
+				: (detectSyllabificationEngine(
+						importTextToLines(detectText, format, false),
+					) ?? savedEngine),
 		[detectText, format, savedEngine],
 	);
 	const { config: segmentationConfig, isLoading: segmentationLoading } =

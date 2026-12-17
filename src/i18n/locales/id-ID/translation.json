@@ -1829,6 +1829,28 @@
       "placeholder": "Satu kata per baris. Kata dalam daftar ini tidak akan disegmentasi otomatis."
     },
     "learned": {
+      "local": {
+        "title": "Pola pembelajaran lokal",
+        "progress": "{observed}/{required} kata diamati",
+        "learn": "Pelajari pemenggalan",
+        "learning": "Mempelajari ({observed}/{required})",
+        "ready": "Siap",
+        "storageError": "Aturan pembelajaran lokal tidak dapat dimuat atau disimpan. Periksa log aplikasi.",
+        "description": "Pola disimpan di perangkat ini dan digunakan bersama pada lirik dengan referensi yang sama. Penggabungan cepat dicatat tanpa mengurangi skor; nada yang lebih panjang dapat menurunkannya.",
+        "empty": "Belum ada pola. Mulai belajar, lalu pisahkan kata secara manual untuk mengajarkan pola.",
+        "pattern": "{syllables} suku kata: {groups} (skor {score}, digabung kembali {rejoins})",
+        "edit": "Edit pola yang dipelajari",
+        "delete": "Hapus pola yang dipelajari",
+        "groups": "Kelompok suku kata",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Simpan",
+        "invalidGroups": "Gunakan ukuran kelompok positif dengan jumlah {count}.",
+        "clear": "Hapus pembelajaran lokal",
+        "clearTitle": "Hapus semua pola pembelajaran lokal?",
+        "clearDescription": "Kata yang diamati dan pola untuk referensi ini akan dihapus.",
+        "editRule": "Edit pemisahan yang dipelajari",
+        "deleteRule": "Hapus pemisahan yang dipelajari"
+      },
       "title": "Aturan pemisahan yang dipelajari",
       "description": "Aturan ini mengabaikan huruf besar/kecil dan tanda baca di sekitar kata.",
       "input": "Masukkan kata untuk mengajarkan pemisahan…",
@@ -1861,6 +1883,13 @@
     "delete": "Hapus lagu"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Pembelajaran lokal",
+      "description": "Dimulai tanpa pemisahan, belajar dari pemisahan manual, lalu menyarankan pemisahan setelah 15 pengamatan.",
+      "reference": "Referensi pemenggalan suku kata",
+      "progress": "{observed}/{required} kata diamati",
+      "manage": "Lihat aturan yang dipelajari"
+    },
     "title": "Segmentasi otomatis",
     "description": "Pilih mesin pemisah suku kata untuk semua baris lirik.",
     "suggested": "Disarankan dari lirik:",

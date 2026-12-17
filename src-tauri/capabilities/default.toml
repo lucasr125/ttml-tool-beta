@@ -91,4 +91,9 @@ identifier = "fs:allow-rename"
 
 [[permissions]]
 identifier = "fs:scope"
-allow = [{ path = "$APPDATA/projects" }, { path = "$APPDATA/projects/**" }]
+allow = [
+	{ path = "$APPDATA/projects" },
+	{ path = "$APPDATA/projects/**" },
+	{ path = "$APPDATA/data/rules" },
+	{ path = "$APPDATA/data/rules/**" },
+]

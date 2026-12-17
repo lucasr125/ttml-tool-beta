@@ -1829,6 +1829,28 @@
       "placeholder": "Yksi sana riviä kohden. Näitä sanoja ei koskaan jaeta automaattisesti."
     },
     "learned": {
+      "local": {
+        "title": "Paikalliset oppimismallit",
+        "progress": "{observed}/{required} sanaa havaittu",
+        "learn": "Opeta tavutus",
+        "learning": "Opitaan ({observed}/{required})",
+        "ready": "Valmis",
+        "storageError": "Paikallisia oppimissääntöjä ei voitu ladata tai tallentaa. Tarkista sovelluksen lokit.",
+        "description": "Mallit tallennetaan tälle laitteelle ja jaetaan sanoitusten kesken, kun viite on sama. Nopea yhdistäminen kirjataan alentamatta pisteitä; pidempi nuotti voi alentaa niitä.",
+        "empty": "Malleja ei vielä ole. Aloita oppiminen ja jaa sanoja käsin opettaaksesi mallin.",
+        "pattern": "{syllables} tavua: {groups} (pisteet {score}, yhdistetty uudelleen {rejoins})",
+        "edit": "Muokkaa opittua mallia",
+        "delete": "Poista opittu malli",
+        "groups": "Tavuryhmät",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Tallenna",
+        "invalidGroups": "Käytä positiivisia ryhmäkokoja, joiden summa on {count}.",
+        "clear": "Tyhjennä paikallinen oppiminen",
+        "clearTitle": "Tyhjennetäänkö kaikki paikallisen oppimisen mallit?",
+        "clearDescription": "Tämä poistaa havaitut sanat ja mallit valitulta viitteeltä.",
+        "editRule": "Muokkaa opittua jakoa",
+        "deleteRule": "Poista opittu jako"
+      },
       "title": "Opitut jakosäännöt",
       "description": "Säännöt eivät erottele isoja ja pieniä kirjaimia, ja ympäröivät välimerkit ohitetaan.",
       "input": "Syötä sana, jonka jaon haluat opettaa…",
@@ -1861,6 +1883,13 @@
     "delete": "Poista kappale"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Paikallinen oppiminen",
+      "description": "Aloittaa ilman jakoja, oppii manuaalisista jaoista ja ehdottaa niitä 15 havainnon jälkeen.",
+      "reference": "Tavutusviite",
+      "progress": "{observed}/{required} sanaa havaittu",
+      "manage": "Näytä opitut säännöt"
+    },
     "title": "Automaattinen jako",
     "description": "Valitse tavutusmoottori kaikille sanoitusriveille.",
     "suggested": "Ehdotettu sanoituksesta:",

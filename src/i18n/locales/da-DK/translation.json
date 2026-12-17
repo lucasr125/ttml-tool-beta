@@ -1829,6 +1829,28 @@
       "placeholder": "Ét ord pr. linje. Disse ord opdeles aldrig automatisk."
     },
     "learned": {
+      "local": {
+        "title": "Lokale læringsmønstre",
+        "progress": "{observed}/{required} ord observeret",
+        "learn": "Lær opdeling",
+        "learning": "Lærer ({observed}/{required})",
+        "ready": "Klar",
+        "storageError": "Lokale læringsregler kunne ikke indlæses eller gemmes. Se appens log.",
+        "description": "Mønstre gemmes på denne enhed og deles mellem sangtekster med samme reference. En hurtig sammenføjning registreres uden at sænke scoren; en længere tone kan sænke den.",
+        "empty": "Ingen mønstre endnu. Start læringen, og opdel ord manuelt for at lære et mønster.",
+        "pattern": "{syllables} stavelser: {groups} (score {score}, samlet igen {rejoins})",
+        "edit": "Rediger lært mønster",
+        "delete": "Slet lært mønster",
+        "groups": "Stavelsesgrupper",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Gem",
+        "invalidGroups": "Brug positive gruppestørrelser, der giver {count} i alt.",
+        "clear": "Ryd lokal læring",
+        "clearTitle": "Ryd alle lokale læringsmønstre?",
+        "clearDescription": "Dette fjerner observerede ord og mønstre for den valgte reference.",
+        "editRule": "Rediger lært opdeling",
+        "deleteRule": "Slet lært opdeling"
+      },
       "title": "Indlærte opdelingsregler",
       "description": "Reglerne skelner ikke mellem store og små bogstaver og ignorerer omgivende tegnsætning.",
       "input": "Indtast et ord for at lære en opdeling…",
@@ -1861,6 +1883,13 @@
     "delete": "Slet sang"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Lokal læring",
+      "description": "Starter uden opdelinger, lærer af manuelle opdelinger og foreslår efter 15 observationer.",
+      "reference": "Stavningsreference",
+      "progress": "{observed}/{required} ord observeret",
+      "manage": "Vis lærte regler"
+    },
     "title": "Automatisk opdeling",
     "description": "Vælg en stavelsesopdeler til alle sangtekstlinjer.",
     "suggested": "Foreslået fra sangtekster:",

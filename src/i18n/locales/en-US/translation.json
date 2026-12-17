@@ -1829,6 +1829,28 @@
       "placeholder": "One word per line. These words are never auto-segmented."
     },
     "learned": {
+      "local": {
+        "title": "Local learning patterns",
+        "progress": "{observed}/{required} words observed",
+        "learn": "Learn splitting",
+        "learning": "Learning ({observed}/{required})",
+        "ready": "Ready",
+        "storageError": "Could not load or save local learning rules. Check app logs.",
+        "description": "Patterns are saved on this device and shared across lyric files using the same reference. A quick rejoin is noted without lowering the score; a longer note can lower it.",
+        "empty": "No patterns yet. Start learning and split words by hand to teach a pattern.",
+        "pattern": "{syllables} syllables: {groups} (score {score}, rejoined {rejoins})",
+        "edit": "Edit learned pattern",
+        "delete": "Delete learned pattern",
+        "groups": "Syllable groups",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Save",
+        "invalidGroups": "Use positive group sizes that add up to {count}.",
+        "clear": "Clear local learning",
+        "clearTitle": "Clear all local learning patterns?",
+        "clearDescription": "This removes the observed words and patterns for the selected reference.",
+        "editRule": "Edit learned split",
+        "deleteRule": "Delete learned split"
+      },
       "title": "Learned split rules",
       "description": "These rules match any casing and ignore surrounding punctuation.",
       "input": "Type a word to teach the splitter…",
@@ -1861,6 +1883,13 @@
     "delete": "Delete song"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Local learning",
+      "description": "Starts without cuts, learns from manual splits, then suggests cuts after 15 observations.",
+      "reference": "Syllabification reference",
+      "progress": "{observed}/{required} words observed",
+      "manage": "View learned rules"
+    },
     "title": "Auto segment",
     "description": "Choose a syllabification engine for all lyric lines.",
     "suggested": "Suggested from lyrics:",

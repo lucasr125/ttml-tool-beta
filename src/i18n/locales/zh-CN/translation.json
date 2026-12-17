@@ -1829,6 +1829,28 @@
       "placeholder": "每行一个单词，在此列表中的单词将不会被自动分词"
     },
     "learned": {
+      "local": {
+        "title": "本地学习模式",
+        "progress": "已观察 {observed}/{required} 个单词",
+        "learn": "学习分段",
+        "learning": "学习中（{observed}/{required}）",
+        "ready": "就绪",
+        "storageError": "无法加载或保存本地学习规则。请查看应用日志。",
+        "description": "规则保存在此设备上，并在使用相同参考方案的歌词间共享。快速重新合并会记录为关注信号，但不会降低评分；较长的音符可能会降低评分。",
+        "empty": "暂无规则。开始学习，并手动切分单词以学习模式。",
+        "pattern": "{syllables} 个音节：{groups}（评分 {score}，重新合并 {rejoins} 次）",
+        "edit": "编辑已学习模式",
+        "delete": "删除已学习模式",
+        "groups": "音节分组",
+        "groupsPlaceholder": "1+1+2",
+        "save": "保存",
+        "invalidGroups": "请输入总和为 {count} 的正数组大小。",
+        "clear": "清除本地学习",
+        "clearTitle": "清除所有本地学习规则？",
+        "clearDescription": "这会删除所选参考方案的观察记录和规则。",
+        "editRule": "编辑已学习切分",
+        "deleteRule": "删除已学习切分"
+      },
       "title": "已学习的拆分规则",
       "description": "这些规则不区分大小写，并忽略单词周围的标点符号。",
       "input": "输入要记住拆分方式的单词…",
@@ -1861,6 +1883,13 @@
     "delete": "删除歌曲"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "本地学习",
+      "description": "初始不会切分，根据手动切分学习，并在观察 15 次后开始建议切分。",
+      "reference": "音节划分参考",
+      "progress": "已观察 {observed}/{required} 个单词",
+      "manage": "查看已学习规则"
+    },
     "title": "自动分词",
     "description": "为所有歌词行选择分音节引擎。",
     "suggested": "根据歌词建议：",

@@ -8,16 +8,21 @@ import {
 	Flex,
 	Text,
 } from "@radix-ui/themes";
-import { useAtom, useAtomValue, useStore } from "jotai";
+import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { useSetImmerAtom } from "jotai-immer";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import { useLyricLinesWhileOpen } from "$/hooks/useLyricLinesWhileOpen.ts";
 import {
 	segmentationCustomRulesAtom,
 	segmentationEngineAtom,
 	segmentationIgnoreListTextAtom,
 	segmentationLearnedRulesAtom,
+	segmentationLearningHyphenatorAtom,
+	segmentationLearningModeAtom,
+	segmentationLearningReferenceEngineAtom,
+	segmentationLocalLearningDataAtom,
 	segmentationPunctuationModeAtom,
 	segmentationPunctuationWeightAtom,
 	segmentationRemoveEmptySegmentsAtom,
@@ -37,6 +42,7 @@ import {
 	createLearnedRule,
 	getLearnedWordParts,
 } from "$/modules/segmentation/utils/learned-rules";
+import { learner } from "$/modules/segmentation/utils/local-learning-learner";
 import {
 	recalculateWordTime,
 	segmentWord,
@@ -46,6 +52,7 @@ import { createTimeModeSplit } from "$/modules/time-mode-editing/time-mode-split
 import { splitWordDialogAtom } from "$/states/dialogs.ts";
 import { editingWordStateAtom, lyricLinesAtom } from "$/states/main";
 import type { LyricWord } from "$/types/ttml";
+import { error as logError } from "$/utils/logging";
 import { ManualWordSplitter } from "./ManualWordSplitter";
 
 export const SplitWordDialog = memo(() => {
@@ -63,7 +70,13 @@ export const SplitWordDialog = memo(() => {
 	const [ignoreCase, setIgnoreCase] = useAtom(splitWordIgnoreCaseAtom);
 	const [rememberSplit, setRememberSplit] = useAtom(splitWordRememberAtom);
 	const [learnedRules, setLearnedRules] = useAtom(segmentationLearnedRulesAtom);
+	const localLearningData = useAtomValue(segmentationLocalLearningDataAtom);
 	const engine = useAtomValue(segmentationEngineAtom);
+	const learningMode = useAtomValue(segmentationLearningModeAtom);
+	const learningReferenceEngine = useAtomValue(
+		segmentationLearningReferenceEngineAtom,
+	);
+	const setLearningHyphenator = useSetAtom(segmentationLearningHyphenatorAtom);
 
 	const splitCJK = useAtomValue(segmentationSplitCJKAtom);
 	const splitEnglish = useAtomValue(segmentationSplitEnglishAtom);
@@ -72,22 +85,28 @@ export const SplitWordDialog = memo(() => {
 	const removeEmptySegments = useAtomValue(segmentationRemoveEmptySegmentsAtom);
 	const ignoreListText = useAtomValue(segmentationIgnoreListTextAtom);
 	const customRules = useAtomValue(segmentationCustomRulesAtom);
-	const [activeHyphenator, setActiveHyphenator] = useState<
-		HyphenatorFunc | undefined
-	>(undefined);
+	const [loadedHyphenator, setLoadedHyphenator] = useState<
+		{ language: string; func: HyphenatorFunc } | undefined
+	>();
+	const targetHyphenationEngine =
+		engine === "local-learning" ? learningReferenceEngine : engine;
+	const hyphenationLanguage = getHyphenationLanguage(targetHyphenationEngine);
+	const activeHyphenator =
+		hyphenationLanguage && loadedHyphenator?.language === hyphenationLanguage
+			? loadedHyphenator.func
+			: undefined;
 
 	useEffect(() => {
 		let isMounted = true;
 
 		const fetchHyphenator = async () => {
-			const language = getHyphenationLanguage(engine);
+			const language = getHyphenationLanguage(targetHyphenationEngine);
 			if (!language) {
-				setActiveHyphenator(undefined);
 				return;
 			}
 			const func = await loadHyphenator(language);
-			if (isMounted && func) {
-				setActiveHyphenator(() => func);
+			if (isMounted) {
+				setLoadedHyphenator(func ? { language, func } : undefined);
 			}
 		};
 
@@ -96,7 +115,23 @@ export const SplitWordDialog = memo(() => {
 		return () => {
 			isMounted = false;
 		};
-	}, [engine]);
+	}, [targetHyphenationEngine]);
+
+	useEffect(() => {
+		if (engine === "local-learning" && activeHyphenator) {
+			setLearningHyphenator({
+				engine: learningReferenceEngine,
+				func: activeHyphenator,
+			});
+		} else {
+			setLearningHyphenator(undefined);
+		}
+	}, [
+		activeHyphenator,
+		engine,
+		learningReferenceEngine,
+		setLearningHyphenator,
+	]);
 
 	const ignoreList = useMemo(() => {
 		return new Set(
@@ -118,6 +153,9 @@ export const SplitWordDialog = memo(() => {
 			ignoreList,
 			customRules,
 			learnedRules,
+			localLearningData,
+			learningReferenceEngine,
+			localLearningMode: learningMode,
 			hyphenator: activeHyphenator,
 		};
 	}, [
@@ -130,6 +168,9 @@ export const SplitWordDialog = memo(() => {
 		ignoreList,
 		customRules,
 		learnedRules,
+		localLearningData,
+		learningReferenceEngine,
+		learningMode,
 		activeHyphenator,
 	]);
 
@@ -200,6 +241,8 @@ export const SplitWordDialog = memo(() => {
 		const targetSegments = buildSegments(targetWordText);
 
 		if (targetSegments.length === 0) return;
+		const isManualLocalLearningExample =
+			engine === "local-learning" && learningMode && targetSegments.length > 1;
 		const splitRule = createLearnedRule(targetWordText, sortedIndices);
 		const learnedRule = rememberSplit ? splitRule : null;
 		const ruleForCurrentSplit = splitRule
@@ -260,6 +303,24 @@ export const SplitWordDialog = memo(() => {
 
 		timeModeSplit?.reselect();
 
+		if (isManualLocalLearningExample) {
+			void learner
+				.observeManualCut({
+					word: targetWordText,
+					splitIndices: sortedIndices,
+					hyphenator: activeHyphenator,
+				})
+				.catch((error: unknown) => {
+					logError("Failed to save a manual local learning cut", error);
+					toast.error(
+						t(
+							"advancedSegmentDialog.learned.local.storageError",
+							"Could not save local learning rules. Check app logs.",
+						),
+					);
+				});
+		}
+
 		if (learnedRule) {
 			const nextRules = new Map(learnedRules);
 			nextRules.set(learnedRule.key, learnedRule.boundaries);
@@ -272,13 +333,17 @@ export const SplitWordDialog = memo(() => {
 		applyToAll,
 		ignoreCase,
 		rememberSplit,
+		learningMode,
 		learnedRules,
 		setLearnedRules,
+		activeHyphenator,
+		engine,
 		editingState.lineIndex,
 		editingState.wordIndex,
 		segmentationConfig,
 		store,
 		editingState,
+		t,
 	]);
 
 	return (

@@ -20,6 +20,7 @@ import {
 } from "./charUtils";
 import { hasKana, splitJapaneseSyllables } from "./japanese-split";
 import { applyLearnedRule } from "./learned-rules";
+import { getLocalLearningSuggestion } from "./local-learning";
 import {
 	getHyphenationLanguage,
 	getSyllabificationEngine,
@@ -380,6 +381,52 @@ export function segmentWord(
 	context?: SegmentationContext,
 	pattern = prepareProtectedPattern(config),
 ): LyricWord[] {
+	if (config.engine === "local-learning") {
+		const ctx = context || { isQuoteOpen: false };
+		if (config.localLearningMode) {
+			const { finalTokens, finalWeights } = postProcess(
+				[word.word],
+				config,
+				ctx,
+			);
+			return distributeTime(word, finalTokens, finalWeights);
+		}
+		const tokens: string[] = [];
+		const weights: number[] = [];
+		const parts = pattern ? word.word.split(pattern) : [word.word];
+		for (const part of parts) {
+			if (!part) continue;
+			const customParts = config.customRules.get(part);
+			if (customParts) {
+				tokens.push(...customParts);
+				weights.push(
+					...customParts.map((token) => calculateWeight(token, config)),
+				);
+				continue;
+			}
+			if (config.ignoreList.has(part)) {
+				tokens.push(part);
+				weights.push(calculateWeight(part, config));
+				continue;
+			}
+
+			const learnedSegments = getLocalLearningSuggestion(
+				part,
+				config.localLearningData ?? { profiles: {} },
+				config.learningReferenceEngine ?? "prosodic",
+				config.hyphenator,
+			);
+			const { finalTokens, finalWeights } = postProcess(
+				learnedSegments ?? [part],
+				config,
+				ctx,
+			);
+			tokens.push(...finalTokens);
+			weights.push(...finalWeights);
+		}
+		return distributeTime(word, tokens, weights);
+	}
+
 	const learnedSegments = applyLearnedRule(word.word, config.learnedRules);
 	if (learnedSegments) {
 		const weights = learnedSegments.map((token) =>

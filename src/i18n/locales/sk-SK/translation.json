@@ -1829,6 +1829,28 @@
       "placeholder": "Jedno slovo na riadok. Tieto slová sa nikdy automaticky nedelia."
     },
     "learned": {
+      "local": {
+        "title": "Lokálne naučené vzory",
+        "progress": "Pozorovaných slov: {observed}/{required}",
+        "learn": "Učiť rozdeľovanie",
+        "learning": "Učenie ({observed}/{required})",
+        "ready": "Pripravené",
+        "storageError": "Lokálne pravidlá učenia sa nepodarilo načítať ani uložiť. Skontrolujte protokoly aplikácie.",
+        "description": "Vzory sa ukladajú v tomto zariadení a zdieľajú medzi textami s rovnakou referenciou. Rýchle opätovné spojenie sa zaznamená bez zníženia skóre; dlhšia nota ho môže znížiť.",
+        "empty": "Zatiaľ žiadne vzory. Začnite s učením a ručne rozdeľte slová, aby ste naučili vzor.",
+        "pattern": "{syllables} slabík: {groups} (skóre {score}, znovu spojené {rejoins})",
+        "edit": "Upraviť naučený vzor",
+        "delete": "Odstrániť naučený vzor",
+        "groups": "Skupiny slabík",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Uložiť",
+        "invalidGroups": "Použite kladné veľkosti skupín so súčtom {count}.",
+        "clear": "Vymazať lokálne učenie",
+        "clearTitle": "Vymazať všetky vzory lokálneho učenia?",
+        "clearDescription": "Odstránia sa pozorované slová a vzory pre vybranú referenciu.",
+        "editRule": "Upraviť naučené rozdelenie",
+        "deleteRule": "Odstrániť naučené rozdelenie"
+      },
       "title": "Naučené pravidlá delenia",
       "description": "Pravidlá nerozlišujú veľké a malé písmená a ignorujú okolitú interpunkciu.",
       "input": "Zadajte slovo na naučenie delenia…",
@@ -1861,6 +1883,13 @@
     "delete": "Odstrániť položku zoznamu"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Lokálne učenie",
+      "description": "Začína bez rozdelenia, učí sa z ručných rozdelení a rezy navrhne po 15 pozorovaniach.",
+      "reference": "Referencia slabikovania",
+      "progress": "Pozorovaných slov: {observed}/{required}",
+      "manage": "Zobraziť naučené pravidlá"
+    },
     "title": "Automatické delenie",
     "description": "Vyberte nástroj na delenie na slabiky pre všetky riadky textu.",
     "suggested": "Odporúčané podľa textu:",

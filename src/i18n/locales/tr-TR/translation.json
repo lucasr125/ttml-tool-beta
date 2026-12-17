@@ -1829,6 +1829,28 @@
       "placeholder": "Her satıra bir kelime yazın. Bu kelimeler asla otomatik bölünmez."
     },
     "learned": {
+      "local": {
+        "title": "Yerel öğrenme kalıpları",
+        "progress": "{observed}/{required} kelime gözlemlendi",
+        "learn": "Bölmeyi öğret",
+        "learning": "Öğreniyor ({observed}/{required})",
+        "ready": "Hazır",
+        "storageError": "Yerel öğrenme kuralları yüklenemedi veya kaydedilemedi. Uygulama günlüklerini kontrol edin.",
+        "description": "Kalıplar bu cihazda saklanır ve aynı referansı kullanan şarkı sözlerinde paylaşılır. Hızlı yeniden birleştirme puanı düşürmeden kaydedilir; daha uzun bir nota puanı düşürebilir.",
+        "empty": "Henüz kalıp yok. Öğrenmeyi başlatın ve kalıp öğretmek için kelimeleri elle bölün.",
+        "pattern": "{syllables} hece: {groups} (puan {score}, yeniden birleştirildi {rejoins})",
+        "edit": "Öğrenilen kalıbı düzenle",
+        "delete": "Öğrenilen kalıbı sil",
+        "groups": "Hece grupları",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Kaydet",
+        "invalidGroups": "Toplamı {count} olan pozitif grup boyutları kullanın.",
+        "clear": "Yerel öğrenmeyi temizle",
+        "clearTitle": "Tüm yerel öğrenme kalıpları temizlensin mi?",
+        "clearDescription": "Seçili referans için gözlemlenen kelimeler ve kalıplar silinir.",
+        "editRule": "Öğrenilen bölmeyi düzenle",
+        "deleteRule": "Öğrenilen bölmeyi sil"
+      },
       "title": "Öğrenilen bölme kuralları",
       "description": "Kurallar büyük/küçük harf ayrımı yapmaz ve çevredeki noktalama işaretlerini yok sayar.",
       "input": "Bir kelime girerek bölünmesini öğretin…",
@@ -1861,6 +1883,13 @@
     "delete": "Şarkıyı sil"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Yerel öğrenme",
+      "description": "Bölme yapmadan başlar, elle yapılan bölmeleri öğrenir ve 15 gözlemden sonra öneri sunar.",
+      "reference": "Heceleme referansı",
+      "progress": "{observed}/{required} kelime gözlemlendi",
+      "manage": "Öğrenilen kuralları görüntüle"
+    },
     "title": "Otomatik bölme",
     "description": "Tüm şarkı sözü satırları için bir heceleme motoru seçin.",
     "suggested": "Şarkı sözlerine göre önerilen:",

@@ -1829,6 +1829,28 @@
       "placeholder": "Una palabra por línea; las palabras de esta lista no se segmentarán automáticamente"
     },
     "learned": {
+      "local": {
+        "title": "Patrones de aprendizaje local",
+        "progress": "{observed}/{required} palabras observadas",
+        "learn": "Aprender segmentación",
+        "learning": "Aprendiendo ({observed}/{required})",
+        "ready": "Listo",
+        "storageError": "No se pudieron cargar o guardar las reglas de aprendizaje local. Revisa los registros de la aplicación.",
+        "description": "Los patrones se guardan en este dispositivo y se comparten entre letras con la misma referencia. Una unión rápida se registra sin bajar la puntuación; una nota más larga puede reducirla.",
+        "empty": "Aún no hay patrones. Inicia el aprendizaje y divide palabras a mano para enseñar un patrón.",
+        "pattern": "{syllables} sílabas: {groups} (puntuación {score}, reunido {rejoins})",
+        "edit": "Editar patrón aprendido",
+        "delete": "Eliminar patrón aprendido",
+        "groups": "Grupos de sílabas",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Guardar",
+        "invalidGroups": "Usa tamaños positivos cuya suma sea {count}.",
+        "clear": "Borrar aprendizaje local",
+        "clearTitle": "¿Borrar todos los patrones de aprendizaje local?",
+        "clearDescription": "Se eliminarán las palabras observadas y los patrones de esta referencia.",
+        "editRule": "Editar división aprendida",
+        "deleteRule": "Eliminar división aprendida"
+      },
       "title": "Reglas de división aprendidas",
       "description": "Estas reglas no distinguen mayúsculas y minúsculas e ignoran la puntuación circundante.",
       "input": "Introduce una palabra para enseñar una división…",
@@ -1861,6 +1883,13 @@
     "delete": "Eliminar elemento de la lista"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Aprendizaje local",
+      "description": "Empieza sin cortes, aprende de las divisiones manuales y sugiere cortes tras 15 observaciones.",
+      "reference": "Referencia de silabificación",
+      "progress": "{observed}/{required} palabras observadas",
+      "manage": "Ver reglas aprendidas"
+    },
     "title": "Segmentación automática",
     "description": "Elige un motor de división silábica para todas las líneas de letra.",
     "suggested": "Sugerido de la letra:",

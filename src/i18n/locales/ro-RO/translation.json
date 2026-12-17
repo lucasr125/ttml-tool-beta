@@ -1829,6 +1829,28 @@
       "placeholder": "Un cuvânt pe linie, cuvintele din această listă nu vor fi auto-segmentate"
     },
     "learned": {
+      "local": {
+        "title": "Tipare învățate local",
+        "progress": "{observed}/{required} cuvinte observate",
+        "learn": "Învață segmentarea",
+        "learning": "Se învață ({observed}/{required})",
+        "ready": "Gata",
+        "storageError": "Regulile de învățare locală nu au putut fi încărcate sau salvate. Verifică jurnalele aplicației.",
+        "description": "Tiparele sunt salvate pe acest dispozitiv și partajate între versurile cu aceeași referință. O reunire rapidă este înregistrată fără să reducă scorul; o notă mai lungă îl poate reduce.",
+        "empty": "Nu există încă tipare. Pornește învățarea și împarte manual cuvintele pentru a preda un tipar.",
+        "pattern": "{syllables} silabe: {groups} (scor {score}, reunite {rejoins})",
+        "edit": "Editează tiparul învățat",
+        "delete": "Șterge tiparul învățat",
+        "groups": "Grupuri de silabe",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Salvează",
+        "invalidGroups": "Folosește dimensiuni pozitive ale grupurilor cu suma {count}.",
+        "clear": "Șterge învățarea locală",
+        "clearTitle": "Ștergi toate tiparele învățate local?",
+        "clearDescription": "Acțiunea șterge cuvintele observate și tiparele pentru referința selectată.",
+        "editRule": "Editează împărțirea învățată",
+        "deleteRule": "Șterge împărțirea învățată"
+      },
       "title": "Reguli de împărțire învățate",
       "description": "Regulile ignoră diferența dintre majuscule și minuscule și punctuația din jurul cuvântului.",
       "input": "Introdu un cuvânt pentru a memora o împărțire…",
@@ -1861,6 +1883,13 @@
     "delete": "Șterge elementul din listă"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Învățare locală",
+      "description": "Începe fără împărțiri, învață din împărțirile manuale și sugerează tăieturi după 15 observații.",
+      "reference": "Referință de silabisire",
+      "progress": "{observed}/{required} cuvinte observate",
+      "manage": "Vezi regulile învățate"
+    },
     "title": "Segmentare automată",
     "description": "Alege un motor de silabisire pentru toate versurile.",
     "suggested": "Sugerat din versuri:",

@@ -328,9 +328,11 @@ export const useTopMenuActions = () => {
 			t("autoSegmentApplied", {
 				defaultValue: "Auto-segmented with {engine}",
 				engine:
-					SYLLABIFICATION_ENGINES.find(
-						({ id }) => id === savedSegmentationEngine,
-					)?.name ?? savedSegmentationEngine,
+					savedSegmentationEngine === "local-learning"
+						? t("autoSegmentDialog.localLearning.name", "Local learning")
+						: (SYLLABIFICATION_ENGINES.find(
+								({ id }) => id === savedSegmentationEngine,
+							)?.name ?? savedSegmentationEngine),
 			}),
 		);
 	}, [

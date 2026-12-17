@@ -1829,6 +1829,28 @@
       "placeholder": "Un mot par ligne, les mots de cette liste ne seront pas segmentés automatiquement"
     },
     "learned": {
+      "local": {
+        "title": "Modèles d'apprentissage local",
+        "progress": "{observed}/{required} mots observés",
+        "learn": "Apprendre le découpage",
+        "learning": "Apprentissage ({observed}/{required})",
+        "ready": "Prêt",
+        "storageError": "Impossible de charger ou d'enregistrer les règles d'apprentissage local. Consultez les journaux de l'application.",
+        "description": "Les modèles sont enregistrés sur cet appareil et partagés entre les paroles utilisant la même référence. Une réunion rapide est notée sans réduire le score ; une note plus longue peut le réduire.",
+        "empty": "Aucun modèle pour l'instant. Lancez l'apprentissage et découpez des mots à la main pour enseigner un modèle.",
+        "pattern": "{syllables} syllabes : {groups} (score {score}, réunis {rejoins})",
+        "edit": "Modifier le modèle appris",
+        "delete": "Supprimer le modèle appris",
+        "groups": "Groupes de syllabes",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Enregistrer",
+        "invalidGroups": "Utilisez des tailles positives dont la somme est {count}.",
+        "clear": "Effacer l'apprentissage local",
+        "clearTitle": "Effacer tous les modèles d'apprentissage local ?",
+        "clearDescription": "Cette action supprime les mots observés et les modèles de cette référence.",
+        "editRule": "Modifier la coupe apprise",
+        "deleteRule": "Supprimer la coupe apprise"
+      },
       "title": "Règles de découpage apprises",
       "description": "Ces règles ignorent la casse et la ponctuation autour des mots.",
       "input": "Saisissez un mot pour apprendre un découpage…",
@@ -1861,6 +1883,13 @@
     "delete": "Supprimer un élément de la liste"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Apprentissage local",
+      "description": "Commence sans coupe, apprend des découpes manuelles et propose des coupes après 15 observations.",
+      "reference": "Référence de syllabification",
+      "progress": "{observed}/{required} mots observés",
+      "manage": "Voir les règles apprises"
+    },
     "title": "Segmentation automatique",
     "description": "Choisissez un moteur de syllabification pour toutes les lignes de paroles.",
     "suggested": "Suggéré à partir des paroles :",

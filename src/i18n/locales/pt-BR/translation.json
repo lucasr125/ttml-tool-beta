@@ -1829,6 +1829,28 @@
       "placeholder": "Uma palavra por linha, palavras nesta lista não serão segmentadas automaticamente"
     },
     "learned": {
+      "local": {
+        "title": "Padrões de aprendizado local",
+        "progress": "{observed}/{required} palavras observadas",
+        "learn": "Aprender segmentação",
+        "learning": "Aprendendo ({observed}/{required})",
+        "ready": "Pronto",
+        "storageError": "Não foi possível carregar ou salvar as regras de aprendizado local. Verifique os logs do aplicativo.",
+        "description": "Os padrões ficam salvos neste dispositivo e são compartilhados entre letras com a mesma referência. Uma junção rápida é registrada sem reduzir a pontuação; uma nota mais longa pode reduzi-la.",
+        "empty": "Nenhum padrão ainda. Comece a aprender e divida palavras manualmente para ensinar um padrão.",
+        "pattern": "{syllables} sílabas: {groups} (pontuação {score}, reunido {rejoins})",
+        "edit": "Editar padrão aprendido",
+        "delete": "Excluir padrão aprendido",
+        "groups": "Grupos de sílabas",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Salvar",
+        "invalidGroups": "Use tamanhos positivos de grupos que somem {count}.",
+        "clear": "Limpar aprendizado local",
+        "clearTitle": "Limpar todos os padrões de aprendizado local?",
+        "clearDescription": "Isso remove as palavras observadas e os padrões desta referência.",
+        "editRule": "Editar divisão aprendida",
+        "deleteRule": "Excluir divisão aprendida"
+      },
       "title": "Regras de divisão aprendidas",
       "description": "Estas regras ignoram maiúsculas, minúsculas e a pontuação ao redor da palavra.",
       "input": "Digite uma palavra para ensinar uma divisão…",
@@ -1861,6 +1883,13 @@
     "delete": "Excluir item da lista"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Aprendizado local",
+      "description": "Começa sem cortes, aprende com divisões manuais e sugere cortes após 15 observações.",
+      "reference": "Referência de silabificação",
+      "progress": "{observed}/{required} palavras observadas",
+      "manage": "Ver regras aprendidas"
+    },
     "title": "Segmentação automática",
     "description": "Escolha um mecanismo de silabificação para todas as linhas da letra.",
     "suggested": "Sugerido a partir da letra:",

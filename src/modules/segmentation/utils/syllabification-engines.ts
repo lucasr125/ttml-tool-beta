@@ -173,9 +173,19 @@ export const SYLLABIFICATION_ENGINES: SyllabificationEngine[] = [
 		description: "Do not split words automatically.",
 		split: (word) => [word],
 	},
+	{
+		id: "local-learning",
+		name: "Local learning",
+		description: "Learn syllable grouping from manual splits on this device.",
+		split: (word) => [word],
+	},
 ];
 SYLLABIFICATION_ENGINES.sort((left, right) =>
 	left.name.localeCompare(right.name),
+);
+
+export const LOCAL_LEARNING_REFERENCE_ENGINES = SYLLABIFICATION_ENGINES.filter(
+	({ id }) => id !== "local-learning" && id !== "none" && id !== "basic",
 );
 
 export const getSyllabificationEngine = (id: SegmentationEngineId) =>
