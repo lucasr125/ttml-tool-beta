@@ -1830,6 +1830,28 @@
       "placeholder": "Eén woord per regel. Deze woorden worden nooit automatisch gesplitst."
     },
     "learned": {
+      "local": {
+        "title": "Lokaal geleerde patronen",
+        "progress": "{observed}/{required} woorden waargenomen",
+        "learn": "Splitsen leren",
+        "learning": "Leren ({observed}/{required})",
+        "ready": "Gereed",
+        "storageError": "Lokale leerregels konden niet worden geladen of opgeslagen. Controleer de app-logboeken.",
+        "description": "Patronen worden op dit apparaat opgeslagen en gedeeld tussen songteksten met dezelfde referentie. Een snelle samenvoeging wordt genoteerd zonder de score te verlagen; een langere noot kan die verlagen.",
+        "empty": "Nog geen patronen. Start met leren en splits woorden met de hand om een patroon aan te leren.",
+        "pattern": "{syllables} lettergrepen: {groups} (score {score}, opnieuw samengevoegd {rejoins})",
+        "edit": "Geleerd patroon bewerken",
+        "delete": "Geleerd patroon verwijderen",
+        "groups": "Lettergreepgroepen",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Opslaan",
+        "invalidGroups": "Gebruik positieve groepsgroottes met samen de waarde {count}.",
+        "clear": "Lokaal leren wissen",
+        "clearTitle": "Alle lokaal geleerde patronen wissen?",
+        "clearDescription": "Verwijdert de waargenomen woorden en patronen voor deze referentie.",
+        "editRule": "Geleerde splitsing bewerken",
+        "deleteRule": "Geleerde splitsing verwijderen"
+      },
       "title": "Geleerde splitsregels",
       "description": "Deze regels negeren hoofdletters en kleine letters en omringende leestekens.",
       "input": "Voer een woord in om een splitsing aan te leren…",
@@ -1876,6 +1898,13 @@
     "fix": "Fix", "goToCaption": "Go to caption"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Lokaal leren",
+      "description": "Begint zonder splitsingen, leert van handmatige splitsingen en stelt na 15 observaties splitsingen voor.",
+      "reference": "Lettergreepreferentie",
+      "progress": "{observed}/{required} woorden waargenomen",
+      "manage": "Geleerde regels bekijken"
+    },
     "title": "Automatisch splitsen",
     "description": "Kies een lettergreepengine voor alle songtekstregels.",
     "suggested": "Suggestie uit de tekst:",

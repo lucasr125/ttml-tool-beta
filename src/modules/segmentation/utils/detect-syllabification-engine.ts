@@ -46,4 +46,7 @@ export const detectSyllabificationEngine = (lyricLines: LyricLine[]) => {
 export const matchesSavedSyllabificationEngine = (
 	lyricLines: LyricLine[],
 	savedEngine: SegmentationEngineId,
-) => detectSyllabificationEngine(lyricLines) === savedEngine;
+) =>
+	savedEngine === "local-learning"
+		? detectSyllabificationEngine(lyricLines) !== undefined
+		: detectSyllabificationEngine(lyricLines) === savedEngine;

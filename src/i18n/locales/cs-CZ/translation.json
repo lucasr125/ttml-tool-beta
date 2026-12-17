@@ -1830,6 +1830,28 @@
       "placeholder": "Jedno slovo na řádek. Tato slova se nikdy automaticky nedělí."
     },
     "learned": {
+      "local": {
+        "title": "Vzory místního učení",
+        "progress": "Pozorováno slov: {observed}/{required}",
+        "learn": "Učit dělení",
+        "learning": "Učení ({observed}/{required})",
+        "ready": "Připraveno",
+        "storageError": "Místní pravidla učení se nepodařilo načíst ani uložit. Zkontrolujte protokoly aplikace.",
+        "description": "Vzory se ukládají do tohoto zařízení a sdílejí mezi texty se stejnou předlohou. Rychlé opětovné spojení se zaznamená bez snížení skóre; u delší noty se skóre může snížit.",
+        "empty": "Zatím žádné vzory. Začněte s učením a ručně rozdělte slova, abyste naučili vzor.",
+        "pattern": "{syllables} slabik: {groups} (skóre {score}, znovu spojeno {rejoins})",
+        "edit": "Upravit naučený vzor",
+        "delete": "Odstranit naučený vzor",
+        "groups": "Skupiny slabik",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Uložit",
+        "invalidGroups": "Zadejte kladné velikosti skupin se součtem {count}.",
+        "clear": "Vymazat místní učení",
+        "clearTitle": "Vymazat všechny vzory místního učení?",
+        "clearDescription": "Odstraní pozorovaná slova a vzory pro vybranou předlohu.",
+        "editRule": "Upravit naučené dělení",
+        "deleteRule": "Odstranit naučené dělení"
+      },
       "title": "Naučená pravidla dělení",
       "description": "Pravidla nerozlišují velikost písmen a ignorují okolní interpunkci.",
       "input": "Zadejte slovo pro naučení dělení…",
@@ -1876,6 +1898,13 @@
     "fix": "Fix", "goToCaption": "Go to caption"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Místní učení",
+      "description": "Začíná bez řezů, učí se z ručního dělení a návrhy začne nabízet po 15 pozorováních.",
+      "reference": "Předloha slabikování",
+      "progress": "Pozorováno slov: {observed}/{required}",
+      "manage": "Zobrazit naučená pravidla"
+    },
     "title": "Automatické dělení",
     "description": "Vyberte nástroj pro dělení na slabiky pro všechny řádky textu.",
     "suggested": "Doporučeno podle textu:",

@@ -20,7 +20,7 @@ import {
 } from "@radix-ui/themes";
 import SuspensePlaceHolder from "$/components/SuspensePlaceHolder";
 import { TouchSyncPanel } from "$/modules/lyric-editor/components/TouchSyncPanel/index.tsx";
-import { log } from "$/utils/logging.ts";
+import { log, error as logError } from "$/utils/logging.ts";
 import { translatedVersionLabel } from "$/utils/version-label.ts";
 // Installs second-key dispatch.
 import "$/modules/keyboard/binding-list";
@@ -125,6 +125,7 @@ import { AutosaveManager } from "./modules/project/autosave/AutosaveManager.tsx"
 import { SessionRestoreOffer } from "./modules/project/autosave/SessionRestoreOffer.tsx";
 import { GlobalDragOverlay } from "./modules/project/modals/GlobalDragOverlay.tsx";
 import { type ExportTranslation, saveTTML } from "./modules/project/ttml-save";
+import { learner } from "./modules/segmentation/utils/local-learning-learner";
 import { InterfaceScaleManager } from "./modules/settings/components/InterfaceScaleManager";
 import {
 	customBackgroundBlurAtom,
@@ -533,6 +534,18 @@ function App() {
 	const initCustomBackgroundImage = useSetAtom(customBackgroundImageInitAtom);
 	const { t } = useTranslation();
 	const store = useStore();
+
+	useEffect(() => {
+		void learner.initialize().catch((error: unknown) => {
+			logError("Failed to load local learning rules", error);
+			toast.error(
+				t(
+					"advancedSegmentDialog.learned.local.storageError",
+					"Could not load or save local learning rules. Check app logs.",
+				),
+			);
+		});
+	}, [t]);
 
 	useEffect(() => {
 		initCustomBackgroundImage();

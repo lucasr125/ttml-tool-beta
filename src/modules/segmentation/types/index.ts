@@ -30,7 +30,27 @@ export type SegmentationEngineId =
 	| "hyphenation-pl"
 	| "hyphenation-pt"
 	| "hyphenation-ru"
-	| "none";
+	| "none"
+	| "local-learning";
+
+export interface LocalLearningPattern {
+	syllableCount: number;
+	groups: number[];
+	positive: number;
+	negative: number;
+	rejoins: number;
+}
+
+export interface LocalLearningProfile {
+	manualWordsObserved: number;
+	ready: boolean;
+	seenWords: Record<string, string>;
+	patterns: Record<string, LocalLearningPattern>;
+}
+
+export interface LocalLearningData {
+	profiles: Partial<Record<SegmentationEngineId, LocalLearningProfile>>;
+}
 
 /**
  * @description 高级分词的配置选项
@@ -78,6 +98,9 @@ export interface SegmentationConfig {
 	customRules: Map<string, string[]>;
 	/** User corrections, keyed by a normalized Unicode word core. */
 	learnedRules: Map<string, number[]>;
+	localLearningData?: LocalLearningData;
+	learningReferenceEngine?: SegmentationEngineId;
+	localLearningMode?: boolean;
 	/**
 	 * 当前使用的连字符分词函数
 	 * 如果未提供，则不执行西文音节的自动分词

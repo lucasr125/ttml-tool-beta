@@ -21,7 +21,7 @@ import {
 	TextArea,
 	TextField,
 } from "@radix-ui/themes";
-import { useAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
 import { useSetImmerAtom } from "jotai-immer";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,6 +30,7 @@ import {
 	segmentationCustomRulesAtom,
 	segmentationEngineAtom,
 	segmentationIgnoreListTextAtom,
+	segmentationLearningReferenceEngineAtom,
 	segmentationPunctuationModeAtom,
 	segmentationPunctuationWeightAtom,
 	segmentationRangeEndAtom,
@@ -39,9 +40,17 @@ import {
 	segmentationSplitCJKAtom,
 	segmentationSplitEnglishAtom,
 } from "$/modules/segmentation/states";
+import { LOCAL_LEARNING_MIN_WORDS } from "$/modules/segmentation/utils/local-learning";
+import { learner } from "$/modules/segmentation/utils/local-learning-learner";
 import { segmentLyricLines } from "$/modules/segmentation/utils/segmentation.ts";
-import { SYLLABIFICATION_ENGINES } from "$/modules/segmentation/utils/syllabification-engines";
-import { advancedSegmentationDialogAtom } from "$/states/dialogs.ts";
+import {
+	LOCAL_LEARNING_REFERENCE_ENGINES,
+	SYLLABIFICATION_ENGINES,
+} from "$/modules/segmentation/utils/syllabification-engines";
+import {
+	advancedSegmentationDialogAtom,
+	learnedSplitsDialogAtom,
+} from "$/states/dialogs.ts";
 import { lyricLinesAtom } from "$/states/main.ts";
 import { type LyricWord, newLyricLine, newLyricWord } from "$/types/ttml";
 import { useSegmentationConfig } from "../utils/useSegmentationConfig";
@@ -51,12 +60,16 @@ import { ManualWordSplitter } from "./ManualWordSplitter";
 export const AdvancedSegmentationDialog = memo(() => {
 	const [open, setOpen] = useAtom(advancedSegmentationDialogAtom);
 	const [scope, setScope] = useAtom(segmentationScopeAtom);
-	const { config: segmentationConfig } = useSegmentationConfig();
+	const { config: segmentationConfig, isLoading } = useSegmentationConfig();
 	const [rangeStart, setRangeStart] = useAtom(segmentationRangeStartAtom);
 	const [rangeEnd, setRangeEnd] = useAtom(segmentationRangeEndAtom);
 	const [splitCJK, setSplitCJK] = useAtom(segmentationSplitCJKAtom);
 	const [splitEnglish, setSplitEnglish] = useAtom(segmentationSplitEnglishAtom);
 	const [engine, setEngine] = useAtom(segmentationEngineAtom);
+	const [learningReferenceEngine, setLearningReferenceEngine] = useAtom(
+		segmentationLearningReferenceEngineAtom,
+	);
+	const setLearnedSplitsDialog = useSetAtom(learnedSplitsDialogAtom);
 	const [punctuationMode, setPunctuationMode] = useAtom(
 		segmentationPunctuationModeAtom,
 	);
@@ -81,6 +94,9 @@ export const AdvancedSegmentationDialog = memo(() => {
 	const currentLyric = useLyricLinesWhileOpen(open);
 
 	const { t } = useTranslation();
+	const observedWords = learner.getStatus(
+		learningReferenceEngine,
+	).manualWordsObserved;
 
 	const toggleSplitPoint = useCallback((index: number) => {
 		setManualSplitIndices((prev) => {
@@ -326,11 +342,71 @@ export const AdvancedSegmentationDialog = memo(() => {
 										<Select.Content>
 											{SYLLABIFICATION_ENGINES.map((candidate) => (
 												<Select.Item key={candidate.id} value={candidate.id}>
+													{candidate.id === "local-learning"
+														? t(
+																"autoSegmentDialog.localLearning.name",
+																"Local learning",
+															)
+														: candidate.name}
+												</Select.Item>
+											))}
+										</Select.Content>
+									</Select.Root>
+								</Flex>
+							)}
+							{engine === "local-learning" && (
+								<Flex direction="column" gap="2" ml="5">
+									<Text size="2" color="gray">
+										{t(
+											"autoSegmentDialog.localLearning.reference",
+											"Syllabification reference",
+										)}
+									</Text>
+									<Select.Root
+										value={learningReferenceEngine}
+										onValueChange={(value) =>
+											setLearningReferenceEngine(
+												value as typeof learningReferenceEngine,
+											)
+										}
+									>
+										<Select.Trigger style={{ width: "100%" }} />
+										<Select.Content>
+											{LOCAL_LEARNING_REFERENCE_ENGINES.map((candidate) => (
+												<Select.Item key={candidate.id} value={candidate.id}>
 													{candidate.name}
 												</Select.Item>
 											))}
 										</Select.Content>
 									</Select.Root>
+									<Flex justify="between" align="center" gap="2" wrap="wrap">
+										<Text size="2" color="gray">
+											{t(
+												"autoSegmentDialog.localLearning.progress",
+												"{observed}/{required} words observed",
+												{
+													observed: Math.min(
+														observedWords,
+														LOCAL_LEARNING_MIN_WORDS,
+													),
+													required: LOCAL_LEARNING_MIN_WORDS,
+												},
+											)}
+										</Text>
+										<Button
+											size="1"
+											variant="soft"
+											onClick={() => {
+												setOpen(false);
+												setLearnedSplitsDialog(true);
+											}}
+										>
+											{t(
+												"autoSegmentDialog.localLearning.manage",
+												"View learned rules",
+											)}
+										</Button>
+									</Flex>
 								</Flex>
 							)}
 						</Flex>
@@ -577,7 +653,12 @@ export const AdvancedSegmentationDialog = memo(() => {
 							{t("common.cancel", "取消")}
 						</Button>
 					</Dialog.Close>
-					<Button onClick={onApply}>{t("common.apply", "应用")}</Button>
+					<Button
+						onClick={onApply}
+						disabled={engine === "local-learning" && isLoading}
+					>
+						{t("common.apply", "应用")}
+					</Button>
 				</Flex>
 			</Dialog.Content>
 		</Dialog.Root>

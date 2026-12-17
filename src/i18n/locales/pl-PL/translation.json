@@ -1830,6 +1830,28 @@
       "placeholder": "Jedno słowo na wiersz. Te słowa nigdy nie są dzielone automatycznie."
     },
     "learned": {
+      "local": {
+        "title": "Lokalnie nauczone wzorce",
+        "progress": "Zaobserwowano słów: {observed}/{required}",
+        "learn": "Ucz podziału",
+        "learning": "Uczenie ({observed}/{required})",
+        "ready": "Gotowe",
+        "storageError": "Nie udało się wczytać ani zapisać lokalnych reguł uczenia. Sprawdź dzienniki aplikacji.",
+        "description": "Wzorce są zapisywane na tym urządzeniu i współdzielone między tekstami z tym samym punktem odniesienia. Szybkie połączenie jest odnotowywane bez obniżania wyniku; dłuższa nuta może go obniżyć.",
+        "empty": "Brak wzorców. Rozpocznij naukę i ręcznie podziel słowa, aby nauczyć wzorca.",
+        "pattern": "{syllables} sylab: {groups} (wynik {score}, ponownie połączono {rejoins})",
+        "edit": "Edytuj nauczony wzorzec",
+        "delete": "Usuń nauczony wzorzec",
+        "groups": "Grupy sylab",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Zapisz",
+        "invalidGroups": "Podaj dodatnie rozmiary grup o sumie {count}.",
+        "clear": "Wyczyść naukę lokalną",
+        "clearTitle": "Wyczyścić wszystkie lokalnie nauczone wzorce?",
+        "clearDescription": "Usuwa zaobserwowane słowa i wzorce dla wybranego punktu odniesienia.",
+        "editRule": "Edytuj nauczony podział",
+        "deleteRule": "Usuń nauczony podział"
+      },
       "title": "Zapamiętane reguły podziału",
       "description": "Reguły ignorują wielkość liter i znaki interpunkcyjne wokół słowa.",
       "input": "Wpisz słowo, aby zapamiętać jego podział…",
@@ -1876,6 +1898,13 @@
     "fix": "Fix", "goToCaption": "Go to caption"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Nauka lokalna",
+      "description": "Zaczyna bez podziałów, uczy się z ręcznych podziałów i podpowiada je po 15 obserwacjach.",
+      "reference": "Odniesienie sylabiczne",
+      "progress": "Zaobserwowano słów: {observed}/{required}",
+      "manage": "Wyświetl nauczone reguły"
+    },
     "title": "Automatyczny podział",
     "description": "Wybierz mechanizm podziału na sylaby dla wszystkich wersów tekstu.",
     "suggested": "Sugerowane na podstawie tekstu:",

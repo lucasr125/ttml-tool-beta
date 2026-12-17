@@ -5,6 +5,9 @@ import {
 	segmentationEngineAtom,
 	segmentationIgnoreListTextAtom,
 	segmentationLearnedRulesAtom,
+	segmentationLearningModeAtom,
+	segmentationLearningReferenceEngineAtom,
+	segmentationLocalLearningDataAtom,
 	segmentationPunctuationModeAtom,
 	segmentationPunctuationWeightAtom,
 	segmentationRemoveEmptySegmentsAtom,
@@ -36,6 +39,13 @@ export const useSegmentationConfig = (
 	const ignoreListText = useAtomValue(segmentationIgnoreListTextAtom);
 	const customRules = useAtomValue(segmentationCustomRulesAtom);
 	const learnedRules = useAtomValue(segmentationLearnedRulesAtom);
+	const localLearningData = useAtomValue(segmentationLocalLearningDataAtom);
+	const learningReferenceEngine = useAtomValue(
+		segmentationLearningReferenceEngineAtom,
+	);
+	const localLearningMode = useAtomValue(segmentationLearningModeAtom);
+	const hyphenationEngine =
+		engine === "local-learning" ? learningReferenceEngine : engine;
 
 	// The loaded hyphenator remembers its language, so a switch from one
 	// hyphenation engine to another never runs the old patterns while the new
@@ -45,17 +55,20 @@ export const useSegmentationConfig = (
 		func: HyphenatorFunc;
 	}>();
 	const [isLoading, setIsLoading] = useState(false);
-	const language = getHyphenationLanguage(engine);
+	const language = getHyphenationLanguage(hyphenationEngine);
+	const needsHyphenator = splitEnglish || engine === "local-learning";
 	const hyphenator =
-		splitEnglish && loaded && loaded.language === language
+		needsHyphenator && loaded && loaded.language === language
 			? loaded.func
 			: undefined;
 
 	useEffect(() => {
 		let isMounted = true;
 		const fetchHyphenator = async () => {
-			const language = getHyphenationLanguage(engine);
-			if (!splitEnglish || !language) {
+			const targetEngine =
+				engine === "local-learning" ? learningReferenceEngine : engine;
+			const language = getHyphenationLanguage(targetEngine);
+			if (!(splitEnglish || engine === "local-learning") || !language) {
 				setIsLoading(false);
 				return;
 			}
@@ -70,7 +83,7 @@ export const useSegmentationConfig = (
 		return () => {
 			isMounted = false;
 		};
-	}, [engine, splitEnglish]);
+	}, [engine, learningReferenceEngine, splitEnglish]);
 
 	const config = useMemo((): SegmentationConfig => {
 		const weight = parseFloat(punctuationWeightStr);
@@ -90,6 +103,9 @@ export const useSegmentationConfig = (
 			ignoreList,
 			customRules,
 			learnedRules,
+			localLearningData,
+			learningReferenceEngine,
+			localLearningMode,
 			hyphenator,
 		};
 	}, [
@@ -102,6 +118,9 @@ export const useSegmentationConfig = (
 		ignoreListText,
 		customRules,
 		learnedRules,
+		localLearningData,
+		learningReferenceEngine,
+		localLearningMode,
 		hyphenator,
 	]);
 

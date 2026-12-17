@@ -1830,6 +1830,28 @@
       "placeholder": "Una parola per riga, le parole in questo elenco non saranno automaticamente segmentate"
     },
     "learned": {
+      "local": {
+        "title": "Schemi appresi localmente",
+        "progress": "{observed}/{required} parole osservate",
+        "learn": "Impara la divisione",
+        "learning": "Apprendimento ({observed}/{required})",
+        "ready": "Pronto",
+        "storageError": "Impossibile caricare o salvare le regole di apprendimento locale. Controlla i log dell'app.",
+        "description": "Gli schemi vengono salvati su questo dispositivo e condivisi tra i testi con lo stesso riferimento. Una riunione rapida viene registrata senza ridurre il punteggio; una nota più lunga può abbassarlo.",
+        "empty": "Nessuno schema. Avvia l'apprendimento e dividi le parole a mano per insegnare uno schema.",
+        "pattern": "{syllables} sillabe: {groups} (punteggio {score}, riunite {rejoins})",
+        "edit": "Modifica schema appreso",
+        "delete": "Elimina schema appreso",
+        "groups": "Gruppi di sillabe",
+        "groupsPlaceholder": "1+1+2",
+        "save": "Salva",
+        "invalidGroups": "Usa dimensioni positive che sommate diano {count}.",
+        "clear": "Cancella apprendimento locale",
+        "clearTitle": "Cancellare tutti gli schemi appresi localmente?",
+        "clearDescription": "Rimuove le parole osservate e gli schemi per il riferimento selezionato.",
+        "editRule": "Modifica divisione appresa",
+        "deleteRule": "Elimina divisione appresa"
+      },
       "title": "Regole di divisione apprese",
       "description": "Le regole ignorano maiuscole, minuscole e punteggiatura intorno alla parola.",
       "input": "Inserisci una parola per insegnarne la divisione…",
@@ -1876,6 +1898,13 @@
     "fix": "Fix", "goToCaption": "Go to caption"
   },
   "autoSegmentDialog": {
+    "localLearning": {
+      "name": "Apprendimento locale",
+      "description": "Inizia senza divisioni, impara dalle divisioni manuali e suggerisce tagli dopo 15 osservazioni.",
+      "reference": "Riferimento sillabico",
+      "progress": "{observed}/{required} parole osservate",
+      "manage": "Visualizza regole apprese"
+    },
     "title": "Segmentazione automatica",
     "description": "Scegli un motore di sillabazione per tutti i versi.",
     "suggested": "Suggerito dal testo:",

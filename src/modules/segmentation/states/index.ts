@@ -4,7 +4,11 @@
 
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
-import type { SegmentationEngineId } from "../types";
+import type {
+	HyphenatorFunc,
+	LocalLearningData,
+	SegmentationEngineId,
+} from "../types";
 
 type Scope = "all" | "range";
 type PunctuationMode = "merge" | "standalone";
@@ -36,6 +40,27 @@ export const segmentationEngineAtom = atomWithStorage<SegmentationEngineId>(
 	"segmentation.engine",
 	"prosodic",
 );
+export const segmentationLearningReferenceEngineAtom =
+	atomWithStorage<SegmentationEngineId>(
+		"segmentation.learningReferenceEngine",
+		"prosodic",
+	);
+export const segmentationLocalLearningDataAtom =
+	atomWithStorage<LocalLearningData>(
+		"segmentation.localLearning",
+		{
+			profiles: {},
+		},
+		undefined,
+		{ getOnInit: true },
+	);
+export const segmentationLearningModeAtom = atomWithStorage(
+	"segmentation.learningMode",
+	false,
+);
+export const segmentationLearningHyphenatorAtom = atom<
+	{ engine: SegmentationEngineId; func: HyphenatorFunc } | undefined
+>(undefined);
 export const segmentationPunctuationModeAtom = atomWithStorage<PunctuationMode>(
 	"segmentation.punctuationMode",
 	"merge",
