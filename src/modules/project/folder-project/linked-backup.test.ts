@@ -40,7 +40,7 @@ const manifest: ProjectManifest & {
 	linked: { lyricPath: string; audioPath: string };
 } = {
 	version: 1,
-	app: "naenae-ttml-tool",
+	app: "lucasr125-ttml-tool",
 	projectId: "proj-1",
 	name: "Song",
 	lyricFile: "song.ttml",

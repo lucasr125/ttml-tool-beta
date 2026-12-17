@@ -2,7 +2,7 @@
 	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
 	"productName": "AMLL TTML Tool",
 	"version": "0.26.1-1",
-	"identifier": "meow.naenaetart.amll-ttml-tool",
+	"identifier": "meow.lucas125.amll-ttml-tool",
 	"build": {
 		"frontendDist": "../dist",
 		"devUrl": "http://localhost:5173",

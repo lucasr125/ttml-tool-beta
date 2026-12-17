@@ -1,4 +1,4 @@
-export const PROJECT_MANIFEST_APP_ID = "naenae-ttml-tool";
+export const PROJECT_MANIFEST_APP_ID = "lucas125-ttml-tool";
 
 export interface ProjectSongInfo {
 	title?: string;

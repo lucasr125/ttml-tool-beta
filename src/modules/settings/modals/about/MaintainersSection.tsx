@@ -18,14 +18,9 @@ import type { AboutSettings } from "./useAboutSettings";
 
 const MAINTAINERS = [
 	{
-		name: "NaeNaeTart",
-		avatar: "https://avatars.githubusercontent.com/u/191877009?v=4",
-		website: "https://yoursit.ee/naenaetart",
-	},
-	{
-		name: "TX24",
-		avatar: "https://avatars.githubusercontent.com/u/55551133?v=4",
-		website: "https://tx24.dev",
+		name: "Lucasr125",
+		avatar: "https://avatars.githubusercontent.com/u/140569929?v=4",
+		website: "https://github.com/lucasr125",
 	},
 ];
 
