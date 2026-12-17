@@ -101,5 +101,12 @@ describe("LocalLearningLearner", () => {
 		);
 		expect(store.get(segmentationLearningModeAtom)).toBe(false);
 		expect(maxConcurrentSaves).toBe(1);
+
+		store.set(segmentationLearningModeAtom, true);
+		const additionalObservation = await learner.observeManualCut(cut);
+		expect(additionalObservation.manualWordsObserved).toBe(16);
+		expect(additionalObservation.ready).toBe(true);
+		expect(store.get(segmentationLearningModeAtom)).toBe(true);
+		expect(ruleStore.save).toHaveBeenCalledTimes(16);
 	});
 });

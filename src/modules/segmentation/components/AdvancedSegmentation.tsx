@@ -385,10 +385,7 @@ export const AdvancedSegmentationDialog = memo(() => {
 												"autoSegmentDialog.localLearning.progress",
 												"{observed}/{required} words observed",
 												{
-													observed: Math.min(
-														observedWords,
-														LOCAL_LEARNING_MIN_WORDS,
-													),
+													observed: observedWords,
 													required: LOCAL_LEARNING_MIN_WORDS,
 												},
 											)}

@@ -195,10 +195,7 @@ export const LearnedSplitsDialog = memo(() => {
 									"advancedSegmentDialog.learned.local.progress",
 									"{observed}/{required} words observed",
 									{
-										observed: Math.min(
-											learningStatus.manualWordsObserved,
-											LOCAL_LEARNING_MIN_WORDS,
-										),
+										observed: learningStatus.manualWordsObserved,
 										required: LOCAL_LEARNING_MIN_WORDS,
 									},
 								)}
@@ -211,10 +208,7 @@ export const LearnedSplitsDialog = memo(() => {
 												"advancedSegmentDialog.learned.local.learning",
 												"Learning ({observed}/{required})",
 												{
-													observed: Math.min(
-														learningStatus.manualWordsObserved,
-														LOCAL_LEARNING_MIN_WORDS,
-													),
+													observed: learningStatus.manualWordsObserved,
 													required: LOCAL_LEARNING_MIN_WORDS,
 												},
 											)}
@@ -223,7 +217,6 @@ export const LearnedSplitsDialog = memo(() => {
 									size="1"
 									variant={learningMode ? "solid" : "soft"}
 									aria-pressed={learningMode}
-									disabled={learningStatus.ready}
 									onClick={() => {
 										setSegmentationEngine("local-learning");
 										setLearningMode(!learningMode);

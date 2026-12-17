@@ -3,39 +3,25 @@ import type { GeniusArtistDetail } from "$/modules/genius/types";
 import { getBetterGeniusCoverArt } from "$/modules/genius/utils/image";
 import type { SongMatch, SourceWriter } from "./types";
 
-const STAGE_NAME_PREFIXES = ["King ", "The ", "Mr. ", "aka ", "alias ", "DJ "];
-
-/** Best guess at an artist's legal name from their Genius profile. */
-export function guessRealName(
+/**
+ * Picks the longest alternate name (AKA) from a Genius artist profile.
+ * Falls back to the credited name when no usable alias exists.
+ */
+export function pickLongestAka(
 	artistName: string,
-	detail: Pick<GeniusArtistDetail, "alternate_names" | "description">,
+	detail: Pick<GeniusArtistDetail, "alternate_names">,
 ): string {
-	const description = detail.description.plain || "";
-	const bornMatch = description.match(
-		/born\s+([A-Z][a-zA-Z.]+(?:\s[A-Z][a-zA-Z.]+){1,4})/,
-	);
-	const realNameMatch = description.match(
-		/real\s+name\s+(?:is\s+)?([A-Z][a-zA-Z.]+(?:\s[A-Z][a-zA-Z.]+){1,4})/i,
-	);
 	const lowerArtist = artistName.toLowerCase();
 	const candidates = (detail.alternate_names ?? []).filter((name) => {
-		const wordCount = name.split(" ").length;
-		return (
-			!name.toLowerCase().includes(lowerArtist) &&
-			!lowerArtist.includes(name.toLowerCase()) &&
-			wordCount >= 2 &&
-			wordCount <= 4 &&
-			!STAGE_NAME_PREFIXES.some((prefix) => name.startsWith(prefix)) &&
-			name.split(" ").every((word) => /^[A-Z]/.test(word)) &&
-			!name.includes("http") &&
-			!name.includes("www.")
-		);
+		const trimmed = name.trim();
+		if (!trimmed) return false;
+		if (trimmed.toLowerCase().includes(lowerArtist)) return false;
+		if (lowerArtist.includes(trimmed.toLowerCase())) return false;
+		return true;
 	});
-	return (
-		bornMatch?.[1] ||
-		realNameMatch?.[1] ||
-		candidates.sort((a, b) => a.length - b.length)[0] ||
-		artistName
+	if (candidates.length === 0) return artistName;
+	return candidates.reduce((longest, current) =>
+		current.length > longest.length ? current : longest,
 	);
 }
 
@@ -60,7 +46,7 @@ export async function searchGenius(
 		}));
 }
 
-/** Writers credited on Genius, with a legal name guessed from each profile. */
+/** Writers credited on Genius, with the longest AKA picked from each profile. */
 export async function getGeniusWriters(
 	songId: string,
 	apiKey: string,
@@ -73,8 +59,8 @@ export async function getGeniusWriters(
 		try {
 			const detail = (await GeniusApi.getArtistById(artist.id, apiKey)).response
 				.artist;
-			const guess = guessRealName(artist.name, detail);
-			if (guess !== artist.name) legal = guess;
+			const pick = pickLongestAka(artist.name, detail);
+			if (pick !== artist.name) legal = pick;
 		} catch {
 			// Keep the credited name when the profile can't be read.
 		}
