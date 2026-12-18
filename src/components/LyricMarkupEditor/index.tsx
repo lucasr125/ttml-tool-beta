@@ -25,6 +25,7 @@ import {
 	openSearch as openSearchCommand,
 	splitOrJoin,
 	toggleLinePrefix,
+	warningLinesFacet,
 } from "./extensions";
 import styles from "./index.module.css";
 import {
@@ -41,6 +42,8 @@ import {
 import { lineChanges } from "./text-changes";
 
 export type { LyricMarkupFormat } from "./markup";
+
+const NO_HIGHLIGHT_LINES: readonly number[] = [];
 
 /**
  * Rewrites the text as one undo step. Only the lines that differ are touched,
@@ -85,6 +88,7 @@ export function LyricMarkupEditor({
 	ariaLabel,
 	placeholder,
 	tools,
+	highlightLines = NO_HIGHLIGHT_LINES,
 	textOnly = false,
 }: {
 	value: string;
@@ -93,6 +97,8 @@ export function LyricMarkupEditor({
 	ariaLabel: string;
 	placeholder?: string;
 	tools?: LyricMarkupTool[];
+	/** 0-based source rows that need attention before import. */
+	highlightLines?: readonly number[];
 	/** Text that never goes back into lines: no role or syllable buttons, no hint. */
 	textOnly?: boolean;
 }) {
@@ -107,6 +113,7 @@ export function LyricMarkupEditor({
 		format: new Compartment(),
 		labels: new Compartment(),
 		attributes: new Compartment(),
+		warningLines: new Compartment(),
 	}).current;
 	const [menu, setMenu] = useState<{ line: number; rect: DOMRect } | null>(
 		null,
@@ -207,6 +214,9 @@ export function LyricMarkupEditor({
 					compartments.format.of(formatFacet.of(format)),
 					compartments.labels.of(labelsFacet.of(labels)),
 					compartments.attributes.of(attributes),
+					compartments.warningLines.of(
+						warningLinesFacet.of(new Set(highlightLines)),
+					),
 					callbacksFacet.of(callbacks),
 					lyricMarkupExtensions,
 					EditorView.updateListener.of((update) => {
@@ -255,6 +265,23 @@ export function LyricMarkupEditor({
 			effects: compartments.attributes.reconfigure(attributes),
 		});
 	}, [attributes, compartments]);
+	useEffect(() => {
+		viewRef.current?.dispatch({
+			effects: compartments.warningLines.reconfigure(
+				warningLinesFacet.of(new Set(highlightLines)),
+			),
+		});
+		if (!highlightLines.length) return;
+		const view = viewRef.current;
+		const line = highlightLines[0] + 1;
+		if (!view || line > view.state.doc.lines) return;
+		view.dispatch({
+			effects: EditorView.scrollIntoView(view.state.doc.line(line).from, {
+				y: "center",
+			}),
+		});
+		view.focus();
+	}, [highlightLines, compartments]);
 
 	// A shortcut or the command palette asked from outside the editor. After
 	// the effect that creates the view, so a request made before it opened lands.

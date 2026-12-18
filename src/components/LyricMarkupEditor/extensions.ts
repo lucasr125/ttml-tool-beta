@@ -63,6 +63,12 @@ export const callbacksFacet = Facet.define<
 	LyricMarkupCallbacks,
 	LyricMarkupCallbacks
 >({ combine: (values) => values[0] });
+export const warningLinesFacet = Facet.define<
+	ReadonlySet<number>,
+	ReadonlySet<number>
+>({
+	combine: (values) => values[0] ?? new Set(),
+});
 
 const parse = (state: EditorState) =>
 	parseMarkup(state.doc.toString(), state.facet(formatFacet));
@@ -259,6 +265,34 @@ const markupPlugin = ViewPlugin.fromClass(
 				update.startState.facet(labelsFacet) !== update.state.facet(labelsFacet)
 			)
 				this.decorations = buildDecorations(update.view);
+		}
+	},
+	{ decorations: (plugin) => plugin.decorations },
+);
+
+const warningLinePlugin = ViewPlugin.fromClass(
+	class {
+		decorations: DecorationSet;
+		constructor(view: EditorView) {
+			this.decorations = this.build(view);
+		}
+		update(update: ViewUpdate) {
+			if (
+				update.docChanged ||
+				update.startState.facet(warningLinesFacet) !==
+					update.state.facet(warningLinesFacet)
+			)
+				this.decorations = this.build(update.view);
+		}
+		build(view: EditorView) {
+			const decorations = [...view.state.facet(warningLinesFacet)]
+				.filter((index) => index >= 0 && index < view.state.doc.lines)
+				.map((index) =>
+					Decoration.line({ class: "lm-shared-warning" }).range(
+						view.state.doc.line(index + 1).from,
+					),
+				);
+			return Decoration.set(decorations, true);
 		}
 	},
 	{ decorations: (plugin) => plugin.decorations },
@@ -576,6 +610,7 @@ export const lyricMarkupExtensions = [
 	EditorView.lineWrapping,
 	markupField,
 	markupPlugin,
+	warningLinePlugin,
 	searchHighlightField,
 	lineNumberField,
 	labelGutter,

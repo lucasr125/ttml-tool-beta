@@ -1,6 +1,8 @@
 import { ArrowLeftRegular } from "@fluentui/react-icons";
 import {
+	AlertDialog,
 	Button,
+	Checkbox,
 	Dialog,
 	Flex,
 	ScrollArea,
@@ -26,6 +28,11 @@ import { GeniusLyricsBlockedError } from "$/modules/genius/api/client";
 import { applyReviewedSections } from "$/modules/lyric-editor/utils/section-system.ts";
 import type { ImportSourceId } from "$/modules/lyrics-import/components/ImportSourceCards";
 import {
+	applyAutoDuetToLines,
+	assignAllLinesToMainArtist,
+	findSharedArtistTagRows,
+} from "$/modules/lyrics-import/logic/auto-duet";
+import {
 	metadataValues,
 	setMetadataValues,
 } from "$/modules/project/logic/metadata-fields";
@@ -48,6 +55,7 @@ import {
 	geniusApiKeyAtom,
 	normalizeApostrophesOnImportAtom,
 	normalizeCyrillicEsOnImportAtom,
+	showAutoDuetSharedWarningAtom,
 } from "$/modules/settings/states/index.ts";
 import { findSongwritersToAdd } from "$/modules/songwriters/logic/lookup";
 import { addSongwriters } from "$/modules/songwriters/logic/merge";
@@ -81,6 +89,7 @@ import {
 } from "../logic/import-text";
 import { type ImportTrack, searchOnlineLyrics } from "../logic/online-sources";
 import {
+	autoDuetImportAtom,
 	autoProcessImportAtom,
 	bgLyricPrefixAtom,
 	enableSpecialPrefixAtom,
@@ -111,6 +120,16 @@ export const ImportLyricsDialog = () => {
 	const [text, setText] = useAtom(importTextAtom);
 	const [originalText, setOriginalText] = useAtom(originalTextAtom);
 	const [pickedTrack, setPickedTrack] = useAtom(pickedTrackAtom);
+	const [autoDuet, setAutoDuet] = useAtom(autoDuetImportAtom);
+	const [showSharedWarning, setShowSharedWarning] = useAtom(
+		showAutoDuetSharedWarningAtom,
+	);
+	const [mainArtist, setMainArtist] = useState("");
+	const [mainArtistEdited, setMainArtistEdited] = useState(false);
+	const [sharedWarningOpen, setSharedWarningOpen] = useState(false);
+	const [dontShowSharedWarningAgain, setDontShowSharedWarningAgain] =
+		useState(false);
+	const [highlightLines, setHighlightLines] = useState<number[]>([]);
 	const format = useAtomValue(importTextFormatAtom);
 	// Starts from the Genius sections preference each time the screen opens.
 	const [makeSections, setMakeSections] = useState(true);
@@ -165,6 +184,15 @@ export const ImportLyricsDialog = () => {
 		audioSong?.audio === audio ? audioSong.song : {},
 		audio instanceof File ? audio.name : "",
 	);
+	useEffect(() => {
+		if (isOpen) setMainArtistEdited(false);
+	}, [isOpen]);
+	useEffect(() => {
+		if (!isOpen || pickedTrack || mainArtistEdited) return;
+		setMainArtist(
+			audioSong?.audio === audio ? (audioSong.song.artist ?? "") : "",
+		);
+	}, [audio, audioSong, isOpen, mainArtistEdited, pickedTrack]);
 	const prefilledQuery = useRef("");
 	const [query, setQuery] = useState("");
 	const [results, setResults] = useState<ImportTrack[]>([]);
@@ -259,6 +287,9 @@ export const ImportLyricsDialog = () => {
 				setText(lyrics);
 				setOriginalText(null);
 				setPickedTrack(track);
+				setMainArtistEdited(false);
+				setMainArtist(track.artist);
+				setHighlightLines([]);
 				setShowResults(false);
 				setStep("edit");
 				queueAutoProcess(lyrics);
@@ -371,6 +402,7 @@ export const ImportLyricsDialog = () => {
 	const handleTextChange = (next: string) => {
 		const arrived = !text.trim() && next.trim().includes("\n");
 		setText(next);
+		setHighlightLines([]);
 		if (arrived) queueAutoProcess(next);
 	};
 
@@ -403,10 +435,28 @@ export const ImportLyricsDialog = () => {
 		() => detectSections(deferredText),
 		[deferredText],
 	);
-	const willMakeSections = makeSections && detectedSections.length > 0;
+	const willMakeSections =
+		autoDuet || (makeSections && detectedSections.length > 0);
+	const sharedArtistRows = useMemo(
+		() =>
+			autoDuet
+				? findSharedArtistTagRows(
+						text,
+						mainArtist,
+						pickedTrack?.artists ?? (pickedTrack ? [pickedTrack.artist] : []),
+					)
+				: [],
+		[autoDuet, mainArtist, pickedTrack, text],
+	);
+	const mainArtistRequired =
+		autoDuet &&
+		detectedSections.some((section) => section.label.includes(":")) &&
+		!mainArtist.trim();
+	const importsSharedTagsAsMain =
+		autoDuet && sharedArtistRows.length > 0 && !showSharedWarning;
 	const markupFormat = useMemo(
-		() => ({ ...format, makeSections }),
-		[format, makeSections],
+		() => ({ ...format, makeSections: willMakeSections }),
+		[format, willMakeSections],
 	);
 	const lineCount = useMemo(() => {
 		try {
@@ -423,8 +473,8 @@ export const ImportLyricsDialog = () => {
 	}, [detectedSections, step]);
 
 	const performImport = useCallback(
-		async (sections: ReviewedSection[]) => {
-			const lines = importTextToLines(text, format, willMakeSections);
+		async (sections: ReviewedSection[], ignoreDuet = false) => {
+			let lines = importTextToLines(text, format, willMakeSections);
 			if (lines.length === 0) {
 				toast.error(
 					t(
@@ -433,6 +483,11 @@ export const ImportLyricsDialog = () => {
 					),
 				);
 				return;
+			}
+			if (ignoreDuet) {
+				lines = assignAllLinesToMainArtist(lines);
+			} else if (autoDuet) {
+				lines = applyAutoDuetToLines(lines, mainArtist);
 			}
 			const normalized = normalizeImportedLyricCyrillicEs(
 				normalizeImportedLyricApostrophes(
@@ -517,6 +572,8 @@ export const ImportLyricsDialog = () => {
 		[
 			format,
 			geniusApiKey,
+			autoDuet,
+			mainArtist,
 			pickedTrack,
 			setIsOpen,
 			setOriginalText,
@@ -529,10 +586,13 @@ export const ImportLyricsDialog = () => {
 		],
 	);
 
-	const confirmAndImport = (sections: ReviewedSection[]) => {
+	const confirmAndImport = (
+		sections: ReviewedSection[],
+		ignoreDuet = false,
+	) => {
 		const run = () => {
 			setConfirming(false);
-			performImport(sections).catch((e) => {
+			performImport(sections, ignoreDuet).catch((e) => {
 				toast.error(
 					t(
 						"importLyrics.importFailed",
@@ -560,6 +620,18 @@ export const ImportLyricsDialog = () => {
 	};
 
 	const handlePrimary = () => {
+		if (autoDuet && sharedArtistRows.length > 0) {
+			if (showSharedWarning) {
+				setDontShowSharedWarningAgain(false);
+				setSharedWarningOpen(true);
+				return;
+			}
+			confirmAndImport(
+				step === "review" ? reviewed : detectSections(text),
+				true,
+			);
+			return;
+		}
 		if (step === "edit" && willMakeSections) {
 			setReviewed(detectSections(text));
 			setStep("review");
@@ -660,6 +732,7 @@ export const ImportLyricsDialog = () => {
 									value={text}
 									onChange={handleTextChange}
 									format={markupFormat}
+									highlightLines={highlightLines}
 									ariaLabel={t("importLyrics.textLabel", "Lyrics text")}
 									placeholder={t(
 										"importLyrics.textPlaceholder",
@@ -671,7 +744,11 @@ export const ImportLyricsDialog = () => {
 						{pickedTrack && (
 							<PickedTrack
 								track={pickedTrack}
-								onDrop={() => setPickedTrack(null)}
+								onDrop={() => {
+									setPickedTrack(null);
+									setMainArtistEdited(false);
+									setMainArtist("");
+								}}
 							/>
 						)}
 					</Flex>
@@ -697,6 +774,17 @@ export const ImportLyricsDialog = () => {
 									headerCount={detectedSections.length}
 									makeSections={makeSections}
 									onMakeSectionsChange={setMakeSections}
+									autoDuet={autoDuet}
+									onAutoDuetChange={(enabled) => {
+										setAutoDuet(enabled);
+										setHighlightLines([]);
+									}}
+									mainArtist={mainArtist}
+									onMainArtistChange={(artist) => {
+										setMainArtistEdited(true);
+										setMainArtist(artist);
+									}}
+									mainArtistRequired={mainArtistRequired}
 									canProcess={!!text.trim() && !japaneseDictionary.loading}
 									canRestore={originalText !== null}
 									canSplit={
@@ -757,8 +845,11 @@ export const ImportLyricsDialog = () => {
 								</Button>
 							</Dialog.Close>
 						)}
-						<Button onClick={handlePrimary} disabled={lineCount === 0}>
-							{step === "edit" && willMakeSections
+						<Button
+							onClick={handlePrimary}
+							disabled={lineCount === 0 || mainArtistRequired}
+						>
+							{step === "edit" && willMakeSections && !importsSharedTagsAsMain
 								? t("importLyrics.reviewSections", "Review sections")
 								: t("genius.importButton", "Import lyrics")}
 						</Button>
@@ -779,6 +870,80 @@ export const ImportLyricsDialog = () => {
 						setJoined(null);
 					}}
 				/>
+				<AlertDialog.Root
+					open={sharedWarningOpen}
+					onOpenChange={setSharedWarningOpen}
+				>
+					<AlertDialog.Content maxWidth="460px">
+						<AlertDialog.Title>
+							{t(
+								"importLyrics.sharedArtistWarningTitle",
+								"Shared artist sections detected",
+							)}
+						</AlertDialog.Title>
+						<AlertDialog.Description size="2">
+							{t(
+								"importLyrics.sharedArtistWarningDescription",
+								"These section tags name more than one artist. Fix them before importing or import all lines as Artist 1.",
+							)}
+						</AlertDialog.Description>
+						<ul className={styles.sharedTags}>
+							{sharedArtistRows.map((row) => (
+								<li key={row}>
+									<code>{text.split(/\r\n|\r|\n/)[row]}</code>
+								</li>
+							))}
+						</ul>
+						<Text as="label" size="2">
+							<Flex gap="2" align="center">
+								<Checkbox
+									checked={dontShowSharedWarningAgain}
+									onCheckedChange={(checked) =>
+										setDontShowSharedWarningAgain(checked === true)
+									}
+								/>
+								{t(
+									"importLyrics.sharedArtistWarningDontShowAgain",
+									"Don't show this warning again",
+								)}
+							</Flex>
+						</Text>
+						<Flex gap="2" mt="4" justify="end" wrap="wrap">
+							<AlertDialog.Action>
+								<Button
+									variant="soft"
+									color="gray"
+									onClick={() => {
+										if (dontShowSharedWarningAgain) setShowSharedWarning(false);
+										setSharedWarningOpen(false);
+										setHighlightLines(sharedArtistRows);
+										setStep("edit");
+										setShowResults(false);
+									}}
+								>
+									{t("importLyrics.sharedArtistWarningFix", "Fix now")}
+								</Button>
+							</AlertDialog.Action>
+							<AlertDialog.Action>
+								<Button
+									onClick={() => {
+										if (dontShowSharedWarningAgain) setShowSharedWarning(false);
+										setSharedWarningOpen(false);
+										confirmAndImport(
+											step === "review" ? reviewed : detectSections(text),
+											true,
+										);
+									}}
+								>
+									{t(
+										"importLyrics.sharedArtistWarningIgnore",
+										"Ignore and import",
+									)}
+								</Button>
+							</AlertDialog.Action>
+						</Flex>
+					</AlertDialog.Content>
+				</AlertDialog.Root>
 			</Dialog.Content>
 		</Dialog.Root>
 	);

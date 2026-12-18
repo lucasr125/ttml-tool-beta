@@ -119,6 +119,11 @@ export function ImportOptionsPanel({
 	headerCount,
 	makeSections,
 	onMakeSectionsChange,
+	autoDuet,
+	onAutoDuetChange,
+	mainArtist,
+	onMainArtistChange,
+	mainArtistRequired,
 	canProcess,
 	canRestore,
 	canSplit,
@@ -130,6 +135,11 @@ export function ImportOptionsPanel({
 	headerCount: number;
 	makeSections: boolean;
 	onMakeSectionsChange: (makeSections: boolean) => void;
+	autoDuet: boolean;
+	onAutoDuetChange: (enabled: boolean) => void;
+	mainArtist: string;
+	onMainArtistChange: (artist: string) => void;
+	mainArtistRequired: boolean;
 	/** Off with no text, or while the Japanese dictionary loads. */
 	canProcess: boolean;
 	canRestore: boolean;
@@ -209,45 +219,95 @@ export function ImportOptionsPanel({
 						</Text>
 					}
 				>
-					<OptionPicker
-						variant="segmented"
-						fullWidth
-						label={t("importLyrics.sectionsTitle", "Section headers")}
-						value={makeSections ? "sections" : "remove"}
-						onValueChange={(value) =>
-							onMakeSectionsChange(value === "sections")
-						}
-						options={[
-							{
-								value: "sections",
-								label: t("importLyrics.makeSections", "Make sections"),
-								description: t(
-									"importLyrics.makeSectionsHint",
-									"Each header starts a section.",
-								),
-							},
-							{
-								value: "remove",
-								label: t("importLyrics.removeHeaders", "Remove"),
-								description: t(
-									"importLyrics.removeHeadersHint",
-									"Drops the header rows from the lyrics.",
-								),
-							},
-						]}
-					/>
-					<Hint>
-						{makeSections
-							? t(
-									"importLyrics.makeSectionsHint",
-									"Each header starts a section.",
-								)
-							: t(
-									"importLyrics.removeHeadersHint",
-									"Drops the header rows from the lyrics.",
-								)}
-					</Hint>
+					{!autoDuet && (
+						<>
+							<OptionPicker
+								variant="segmented"
+								fullWidth
+								label={t("importLyrics.sectionsTitle", "Section headers")}
+								value={makeSections ? "sections" : "remove"}
+								onValueChange={(value) =>
+									onMakeSectionsChange(value === "sections")
+								}
+								options={[
+									{
+										value: "sections",
+										label: t("importLyrics.makeSections", "Make sections"),
+										description: t(
+											"importLyrics.makeSectionsHint",
+											"Each header starts a section.",
+										),
+									},
+									{
+										value: "remove",
+										label: t("importLyrics.removeHeaders", "Remove"),
+										description: t(
+											"importLyrics.removeHeadersHint",
+											"Drops the header rows from the lyrics.",
+										),
+									},
+								]}
+							/>
+							<Hint>
+								{makeSections
+									? t(
+											"importLyrics.makeSectionsHint",
+											"Each header starts a section.",
+										)
+									: t(
+											"importLyrics.removeHeadersHint",
+											"Drops the header rows from the lyrics.",
+										)}
+							</Hint>
+						</>
+					)}
 				</Group>
+			)}
+
+			<Flex direction="column" gap="2" className={styles.group}>
+				<Text as="label" size="2">
+					<Flex gap="2" align="center">
+						<Checkbox
+							checked={autoDuet}
+							onCheckedChange={(checked) => onAutoDuetChange(checked === true)}
+						/>
+						{t("importLyrics.autoDuet", "Auto Duet")}
+					</Flex>
+				</Text>
+				{autoDuet && (
+					<>
+						<Row label={t("importLyrics.mainArtist", "Main artist (Artist 1)")}>
+							<TextField.Root
+								style={{ flex: 1, minWidth: 0 }}
+								value={mainArtist}
+								onChange={(event) =>
+									onMainArtistChange(event.currentTarget.value)
+								}
+								placeholder={t(
+									"importLyrics.mainArtistPlaceholder",
+									"Use song details or enter an artist",
+								)}
+							/>
+						</Row>
+						{mainArtistRequired && (
+							<Hint>
+								{t(
+									"importLyrics.mainArtistRequired",
+									"Enter the main artist to assign duet sections.",
+								)}
+							</Hint>
+						)}
+					</>
+				)}
+			</Flex>
+
+			{autoDuet && headerCount === 0 && (
+				<Hint>
+					{t(
+						"importLyrics.autoDuetSectionsRequired",
+						"Auto Duet needs section headers to assign artists.",
+					)}
+				</Hint>
 			)}
 
 			{showSongwriters && (

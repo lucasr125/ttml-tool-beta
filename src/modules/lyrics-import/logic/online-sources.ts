@@ -10,6 +10,7 @@ export interface ImportTrack {
 	id: string | number;
 	name: string;
 	artist: string;
+	artists?: string[];
 	album?: string;
 	duration?: number;
 	cover?: string;
@@ -29,6 +30,7 @@ export async function searchOnlineLyrics(
 			id: track.id,
 			name: track.name,
 			artist: track.artistName,
+			artists: [track.artistName],
 			album: track.albumName,
 			duration: track.duration,
 			synced: !!track.syncedLyrics,
@@ -43,6 +45,10 @@ export async function searchOnlineLyrics(
 		id: result.id,
 		name: result.title,
 		artist: result.primary_artist.name,
+		artists: [
+			result.primary_artist.name,
+			...(result.featured_artists ?? []).map((artist) => artist.name),
+		],
 		album: result.album?.name,
 		cover: result.song_art_image_url || result.song_art_image_thumbnail_url,
 		fetchLyrics: () => GeniusApi.getLyrics(result.id),

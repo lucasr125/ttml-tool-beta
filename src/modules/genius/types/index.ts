@@ -94,6 +94,7 @@ export interface GeniusSearchHit {
 		title_with_featured: string;
 		url: string;
 		primary_artist: GeniusArtist;
+		featured_artists?: GeniusArtist[];
 		album: {
 			id: number;
 			name: string;

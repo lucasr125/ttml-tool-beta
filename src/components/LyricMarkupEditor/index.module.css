@@ -212,6 +212,11 @@
 	background-color: var(--amber-a3);
 }
 
+.editor :global(.cm-line.lm-shared-warning) {
+	background-color: var(--red-a3);
+	box-shadow: inset 0 -1px var(--red-8);
+}
+
 /* Section header pill (look and colours from SectionPill); the margin also
    names it. Inline so a long header wraps with the line; each row keeps the
    pill shape. */
@@ -271,5 +276,8 @@
 	.editor :global(.cm-line.lm-background),
 	.editor :global(.cm-line.lm-sub) {
 		color: var(--gray-12);
+	}
+	.editor :global(.cm-line.lm-shared-warning) {
+		outline: 1px solid var(--red-9);
 	}
 }

@@ -14,6 +14,7 @@ import {
 	normalizeApostrophesOnImportAtom,
 	normalizeCyrillicEsOnImportAtom,
 	restoreSessionAutomaticallyAtom,
+	showAutoDuetSharedWarningAtom,
 	smartLastWordAtom,
 	syncJudgeModeAtom,
 } from "$/modules/settings/states";
@@ -53,6 +54,9 @@ export function useCommonSettings() {
 		useAtom(normalizeApostrophesOnImportAtom);
 	const [normalizeCyrillicEsOnImport, setNormalizeCyrillicEsOnImport] = useAtom(
 		normalizeCyrillicEsOnImportAtom,
+	);
+	const [showAutoDuetSharedWarning, setShowAutoDuetSharedWarning] = useAtom(
+		showAutoDuetSharedWarningAtom,
 	);
 	const [allowConsecutiveBackgroundLines, setAllowConsecutiveBackgroundLines] =
 		useAtom(allowConsecutiveBackgroundLinesAtom);
@@ -106,6 +110,8 @@ export function useCommonSettings() {
 		setNormalizeApostrophesOnImport,
 		normalizeCyrillicEsOnImport,
 		setNormalizeCyrillicEsOnImport,
+		showAutoDuetSharedWarning,
+		setShowAutoDuetSharedWarning,
 		allowConsecutiveBackgroundLines,
 		setAllowConsecutiveBackgroundLines,
 		syncWordWrap,

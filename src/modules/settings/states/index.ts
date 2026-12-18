@@ -271,6 +271,13 @@ export const normalizeCyrillicEsOnImportAtom = atomWithStorage<boolean>(
 	false,
 );
 
+export const showAutoDuetSharedWarningAtom = atomWithStorage(
+	"importLyrics.showAutoDuetSharedWarning",
+	true,
+	undefined,
+	{ getOnInit: true },
+);
+
 export const allowConsecutiveBackgroundLinesAtom = atomWithStorage<boolean>(
 	"allowConsecutiveBackgroundLines",
 	false,

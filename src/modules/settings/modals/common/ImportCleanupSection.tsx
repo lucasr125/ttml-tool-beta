@@ -7,6 +7,8 @@ export const ImportCleanupSection = ({
 	setNormalizeApostrophesOnImport,
 	normalizeCyrillicEsOnImport,
 	setNormalizeCyrillicEsOnImport,
+	showAutoDuetSharedWarning,
+	setShowAutoDuetSharedWarning,
 	allowConsecutiveBackgroundLines,
 	setAllowConsecutiveBackgroundLines,
 	t,
@@ -16,6 +18,8 @@ export const ImportCleanupSection = ({
 	| "setNormalizeApostrophesOnImport"
 	| "normalizeCyrillicEsOnImport"
 	| "setNormalizeCyrillicEsOnImport"
+	| "showAutoDuetSharedWarning"
+	| "setShowAutoDuetSharedWarning"
 	| "allowConsecutiveBackgroundLines"
 	| "setAllowConsecutiveBackgroundLines"
 	| "t"
@@ -45,6 +49,36 @@ export const ImportCleanupSection = ({
 								{t(
 									"settings.common.normalizeApostrophesOnImportDesc",
 									"Convert curly and other apostrophe-like characters during import and export.",
+								)}
+							</Text>
+						</Flex>
+					</Box>
+				</Flex>
+			</Text>
+		</Card>
+
+		<Card>
+			<Text as="label">
+				<Flex gap="3" align="center">
+					<SlIcon name="duet" size={24} />
+					<Box flexGrow="1">
+						<Flex direction="column" gap="1">
+							<Flex align="center" justify="between" gap="4">
+								<Text>
+									{t(
+										"settings.common.showAutoDuetSharedWarning",
+										"Show Auto Duet shared-artist warnings",
+									)}
+								</Text>
+								<Switch
+									checked={showAutoDuetSharedWarning}
+									onCheckedChange={setShowAutoDuetSharedWarning}
+								/>
+							</Flex>
+							<Text size="1" color="gray">
+								{t(
+									"settings.common.showAutoDuetSharedWarningDesc",
+									"Warn before importing sections whose tags name multiple artists.",
 								)}
 							</Text>
 						</Flex>

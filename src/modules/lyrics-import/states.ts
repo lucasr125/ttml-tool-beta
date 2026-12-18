@@ -21,6 +21,13 @@ export const fetchImportedSongwritersAtom = atomWithStorage(
 	{ getOnInit: true },
 );
 
+export const autoDuetImportAtom = atomWithStorage(
+	"importLyrics.autoDuet",
+	false,
+	undefined,
+	{ getOnInit: true },
+);
+
 const AUTO_PROCESS_KEY = "importLyrics.autoProcess";
 
 /**
